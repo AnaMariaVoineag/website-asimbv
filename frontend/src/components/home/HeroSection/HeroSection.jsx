@@ -1,14 +1,17 @@
 import { useRef } from 'react';
 import logoCircle from '../../../assets/logo_asimbv_circle.png';
 import bgImage from '../../../assets/Corp_P.jpg';
-import { FEEDBACK_URL } from '../../../constants/external';
+import { ANNOUNCEMENTS } from '../../../constants/announcements';
 import { useI18n } from '../../../context/I18nContext';
+import { useActiveAnnouncement } from '../../../hooks/useActiveAnnouncement';
 import { useScrollEffect } from '../../../hooks/useScrollEffect';
 import './HeroSection.css';
 
 const HeroSection = () => {
   const { t } = useI18n();
   const heroRef = useRef(null);
+  const { announcement } = useActiveAnnouncement();
+  const teacherEvaluation = announcement?.id === ANNOUNCEMENTS.teacherEvaluation ? announcement : null;
 
   // 0 at the top of the page, 1 once the hero has scrolled out of view; drives the parallax in the CSS.
   useScrollEffect((scrollY) => {
@@ -31,19 +34,22 @@ const HeroSection = () => {
         </div>
       </div>
 
-      {/* Teacher evaluation period announcement. Remove this block when the period ends. */}
-      <aside className="hero-announcement" aria-label={t('announcement.label')}>
-        <span className="hero-announcement-badge">{t('announcement.badge')}</span>
-        <p className="hero-announcement-text">{t('announcement.text')}</p>
-        <a
-          href={FEEDBACK_URL}
-          className="hero-announcement-btn"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t('announcement.button')}
-        </a>
-      </aside>
+      {/* Teacher evaluation announcement: shown only during the period set in the backend
+          (appsettings.json, Announcements:TeacherEvaluation), so it disappears by itself. */}
+      {teacherEvaluation && (
+        <aside className="hero-announcement" aria-label={t('announcement.label')}>
+          <span className="hero-announcement-badge">{t('announcement.badge')}</span>
+          <p className="hero-announcement-text">{t('announcement.text')}</p>
+          <a
+            href={teacherEvaluation.url}
+            className="hero-announcement-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('announcement.button')}
+          </a>
+        </aside>
+      )}
 
       <a href="#despre-noi" className="scroll-cue" aria-label={t('hero.scroll')}>
         <span className="scroll-cue-arrow" aria-hidden="true"></span>

@@ -14,6 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddSingleton<RecentSubmissions>();
+// Current time, injected so date-based logic (announcement periods) can be tested.
+builder.Services.AddSingleton(TimeProvider.System);
 
 // Admin dashboard account (Admin:Email / Admin:Password) and its encrypted session tokens.
 var dataProtection = builder.Services.AddDataProtection();

@@ -116,6 +116,12 @@ docker compose -f docker-compose.prod.yml logs -f --tail=100 backend   # logs
 docker compose -f docker-compose.prod.yml exec postgres psql -U asimbv_user asimbv_db   # SQL console
 ```
 
+Time-limited announcements (the teacher evaluation card on the home page and the `/feedback` link) are shown
+only between `StartDate` and `EndDate` (both included, Romanian time) set under `Announcements` in
+`backend/Backend/Backend/appsettings.json`. For a new period, change the dates (and the `Url` if it moved),
+push to `main` and deploy as above. Check with `curl https://asimbv.ro/api/announcements/active`
+(an announcement while it runs, nothing outside the period).
+
 Restore a database backup:
 
 ```bash
