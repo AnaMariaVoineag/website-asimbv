@@ -95,3 +95,81 @@ If you prefer running services directly on your host machine without Docker, the
 - **Backend:** `dotnet run --project backend/Backend/Backend/Backend.csproj --launch-profile http` (port `5197`)
 - **Frontend:** `cd frontend && npm run dev` (port `5173`)
 
+
+---
+
+## 🌐 Production (asimbv.ro)
+
+The live site runs on an Oracle Cloud Always Free VM, behind Caddy (automatic HTTPS), with DNS on Cloudflare.
+Everything is containerised with `docker-compose.prod.yml`: **Caddy** (serves the built React app and proxies `/api/*`),
+the **ASP.NET backend** and **PostgreSQL**. Only Caddy exposes ports 80/443.
+
+Full server guide (first setup, DNS, backups, security): [`deploy/DEPLOY.md`](deploy/DEPLOY.md).
+
+### How a change reaches production
+
+```
+edit code -> test locally -> commit + push to main -> GitHub Actions builds images -> pull + restart on the server
+```
+
+1. **Develop and test locally** (see Quick Start above, or Local Development without Docker).
+2. **Commit and push to `main`.** The workflow `.github/workflows/build-images.yml` builds two images and pushes them to
+   GitHub Container Registry (`ghcr.io`): `asimbv-backend` (from `backend/Dockerfile`) and `asimbv-web`
+   (from `deploy/Caddy.Dockerfile`, which builds the React app). The server never builds anything, it only pulls.
+3. **Wait for the green check** in the repository's **Actions** tab (usually 2-5 minutes). If the run is red, nothing new is deployed.
+4. **Deploy on the server** (SSH, see below):
+
+   ```bash
+   cd ~/website-asimbv
+   git pull        # only needed if docker-compose.prod.yml or deploy/ files changed
+   docker compose -f docker-compose.prod.yml pull
+   docker compose -f docker-compose.prod.yml up -d
+   ```
+
+5. **Hard refresh** the site (Ctrl+Shift+R) to bypass the browser cache.
+
+Frontend-only changes (texts in `frontend/src/dictionaries`, components, CSS) need no backend work: the same flow applies and
+only the `web` image actually changes. Compose recreates only containers whose image changed, so the database is not touched.
+
+### Connecting to the server
+
+```powershell
+ssh -i <path-to-your-private-key> ubuntu@92.6.168.141
+```
+
+The private key is shared only with the IT lead, never commit it. To grant someone else access, add their public key to
+`~/.ssh/authorized_keys` on the server.
+
+### Useful server commands
+
+Run them from `~/website-asimbv`:
+
+```bash
+docker compose -f docker-compose.prod.yml ps                 # status of the containers
+docker compose -f docker-compose.prod.yml logs -f backend    # live backend logs (also: caddy, postgres)
+docker compose -f docker-compose.prod.yml restart backend    # restart one service
+```
+
+### Configuration and secrets
+
+* Secrets (database password, admin password, SMTP app password) live **only** in `.env` on the server, never in git.
+  Template: `deploy/env.prod.example`. After editing `.env`, run `docker compose -f docker-compose.prod.yml up -d`.
+* Non-secret settings live in `backend/Backend/Backend/appsettings.json`; changing them requires a normal deploy (steps above).
+
+### Time-limited announcement (teacher evaluation card)
+
+The homepage card and the `/feedback` link are shown only while an announcement is active. The period and link are in
+`appsettings.json`, section `Announcements:TeacherEvaluation` (`StartDate`, `EndDate` as `yyyy-MM-dd`, inclusive, Romanian time, and `Url`).
+The frontend calls `GET /api/announcements/active` (200 with JSON while active, 204 otherwise) and `/feedback` redirects
+to the home page outside the period. To change the dates: edit `appsettings.json`, push, wait for the green check, deploy. The
+response is cached for up to 5 minutes.
+
+### Backups
+
+`deploy/backup.sh` dumps the database and the uploads folder daily (cron, 03:30, last 14 days kept). Details and restore steps: `deploy/DEPLOY.md`.
+
+### Rolling back
+
+Every build is also tagged with the commit SHA. To go back, set `BACKEND_IMAGE` / `WEB_IMAGE` in the server's `.env`
+to `ghcr.io/anamariavoineag/asimbv-backend:<sha>` / `ghcr.io/anamariavoineag/asimbv-web:<sha>` and run `docker compose -f docker-compose.prod.yml up -d`.
+Remove those lines to return to `latest`.

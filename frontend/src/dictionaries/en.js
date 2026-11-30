@@ -45,7 +45,6 @@ const en = {
     ],
     tag: 'FMI • UniTBv',
     name: 'ASIM Brașov',
-    quote: '“Created by students, for students.”',
     slogan: 'We code the future, we calculate the success!',
   },
 

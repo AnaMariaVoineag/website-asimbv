@@ -46,7 +46,6 @@ const ro = {
     ],
     tag: 'FMI • UniTBv',
     name: 'ASIM Brașov',
-    quote: '„Creat de studenți, pentru studenți.”',
     slogan: 'Codăm viitorul, calculăm succesul!',
   },
 

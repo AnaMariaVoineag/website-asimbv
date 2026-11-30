@@ -185,18 +185,11 @@
   margin: 0 0 8px 0;
 }
 
-.about-visual-quote {
-  font-size: 0.925rem;
-  font-style: italic;
-  color: #e0e7ff;
-  margin: 0;
-}
-
 .about-visual-slogan {
   font-size: 0.95rem;
   font-weight: 600;
   color: #ffffff;
-  margin: 10px 0 0;
+  margin: 0;
 }
 
 /* Responsive */
