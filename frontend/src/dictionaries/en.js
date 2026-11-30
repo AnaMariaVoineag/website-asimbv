@@ -46,6 +46,7 @@ const en = {
     tag: 'FMI • UniTBv',
     name: 'ASIM Brașov',
     quote: '“Created by students, for students.”',
+    slogan: 'We code the future, we calculate the success!',
   },
 
   latest: {
@@ -139,7 +140,7 @@ const en = {
 
   footer: {
     logoAlt: 'ASIMBV Logo',
-    description: 'Students’ Association for Computer Science and Mathematics Brașov — We code the future, we calculate the success!',
+    description: 'Students’ Association for Computer Science and Mathematics Brașov',
     quickLinks: 'Quick Links',
     home: 'Home',
     events: 'Events',

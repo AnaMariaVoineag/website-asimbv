@@ -46,6 +46,7 @@ const AboutSection = () => {
                 <span className="about-visual-tag">{t('about.tag')}</span>
                 <h3 className="about-visual-name">{t('about.name')}</h3>
                 <p className="about-visual-quote">{t('about.quote')}</p>
+                <p className="about-visual-slogan">{t('about.slogan')}</p>
               </div>
             </Tilt>
           </Reveal>
