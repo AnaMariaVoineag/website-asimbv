@@ -113,6 +113,12 @@ const ROLES_EN = {
   'Companii participante': 'Participating companies',
   'Organizat împreună cu': 'Organised together with',
   'Partenerii hackathonului': 'Hackathon partners',
+  'Organizat de către': 'Organised by',
+  'Organizat de': 'Organised by',
+  'Partenerii evenimentului': 'Event partners',
+  'Sponsori': 'Sponsors',
+  'Parteneri media': 'Media partners',
+  'Cu sprijinul': 'With the support of',
 };
 
 const MONTHS_EN = {
@@ -131,7 +137,11 @@ export const translateDate = (date, lang) => {
 // Roles with an English translation above; suggested in the admin event editor.
 export const KNOWN_ROLES = Object.keys(ROLES_EN);
 
-export const translateRole = (role, lang) => (lang === 'en' ? ROLES_EN[role] ?? role : role);
+// Roles are typed by hand in the admin, so ignore case, surrounding spaces and a trailing colon when matching.
+const normalizeRole = (role) => role.trim().replace(/:$/, '').toLowerCase();
+const ROLES_EN_NORMALIZED = Object.fromEntries(Object.entries(ROLES_EN).map(([ro, en]) => [normalizeRole(ro), en]));
+
+export const translateRole = (role, lang) => (lang === 'en' ? ROLES_EN_NORMALIZED[normalizeRole(role)] ?? role : role);
 
 // Built-in English texts of an event (used by the admin editor to pre-fill the English fields).
 export const getBuiltInEnglish = (id) => EVENTS_EN[id] ?? null;

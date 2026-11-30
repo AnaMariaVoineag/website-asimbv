@@ -29,7 +29,7 @@ const EMPTY = {
   partners: [], // [{ partnerId, name, logoUrl, role }]
 };
 
-const ROLE_SUGGESTIONS = [...new Set([...KNOWN_ROLES, 'Partenerii evenimentului', 'Sponsori'])];
+const ROLE_SUGGESTIONS = KNOWN_ROLES;
 
 // API event -> form. Missing English texts are pre-filled from the built-in translations,
 // so saving once moves them into the database where they can be edited.
