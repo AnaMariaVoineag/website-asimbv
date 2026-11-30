@@ -5,6 +5,8 @@ using Backend.Security;
 using Backend.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +16,12 @@ builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddSingleton<RecentSubmissions>();
 
 // Admin dashboard account (Admin:Email / Admin:Password) and its encrypted session tokens.
-builder.Services.AddDataProtection();
+var dataProtection = builder.Services.AddDataProtection();
+// In Docker the keys must live on a volume (DataProtection:KeysPath), otherwise every redeploy
+// creates new keys and signs out the admin.
+var dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
+if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
 builder.Services.AddSingleton<AdminAuth>();
 
 // At most 5 login attempts per minute per IP address, so the password can't be guessed by brute force.
@@ -77,6 +84,20 @@ builder.Services.AddCors(options =>
               .WithHeaders("Content-Type", "Authorization");
     });
 });
+
+// Behind the reverse proxy (Caddy in docker-compose.prod.yml) every request comes from the proxy,
+// so the real client IP (used by the login rate limit) and https are taken from X-Forwarded-For /
+// X-Forwarded-Proto. Only enable this where the backend is reachable through the proxy alone.
+var trustForwardedHeaders = builder.Configuration.GetValue<bool>("ReverseProxy:TrustForwardedHeaders");
+if (trustForwardedHeaders)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+}
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -258,6 +279,11 @@ using (var syncScope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
+if (trustForwardedHeaders)
+{
+    app.UseForwardedHeaders();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

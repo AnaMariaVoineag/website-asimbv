@@ -1,0 +1,42 @@
+# Caddy for asimbv.ro. SITE_ADDRESS and ACME_EMAIL come from docker-compose.prod.yml / .env.
+# Set SITE_ADDRESS=:80 to test on the server's IP before the domain points to it.
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# www.asimbv.ro -> asimbv.ro
+	@www host www.asimbv.ro
+	redir @www https://asimbv.ro{uri} permanent
+
+	# Backend: API and the images uploaded from the admin dashboard (/api/uploads/...).
+	handle /api/* {
+		reverse_proxy backend:5197
+	}
+
+	# Frontend: the built React app. Unknown paths get index.html so React Router handles them.
+	handle {
+		root * /srv
+
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+
+		# index.html and the other files: always check for a newer version (cheap, uses ETag).
+		@notAssets not path /assets/*
+		header @notAssets Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
+}

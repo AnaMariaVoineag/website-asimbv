@@ -15,8 +15,10 @@ RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
-# Folder for images uploaded from the admin dashboard (mounted as a volume in docker-compose.yml).
-RUN mkdir -p /app/uploads && chown -R ${APP_UID:-1654} /app/uploads
+# Folders for uploaded images and the admin session keys (volumes in docker-compose*.yml).
+RUN mkdir -p /app/uploads /app/keys && chown -R ${APP_UID:-1654} /app/uploads /app/keys
+# Run as the unprivileged user that the .NET images provide, not as root.
+USER ${APP_UID:-1654}
 
 EXPOSE 5197
 ENV ASPNETCORE_URLS=http://+:5197

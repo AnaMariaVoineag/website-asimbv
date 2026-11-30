@@ -1,0 +1,14 @@
+# Keep Docker build contexts small and free of local data and secrets.
+.git
+**/node_modules
+**/dist
+**/bin
+**/obj
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.user
+.env
+.env.*
+Poze evenimente
+qa

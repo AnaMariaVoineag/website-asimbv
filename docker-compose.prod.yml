@@ -1,0 +1,95 @@
+# Production stack for asimbv.ro (Oracle Cloud VM). See deploy/DEPLOY.md.
+# The images are built by GitHub Actions (.github/workflows/build-images.yml); the server only pulls them:
+#   docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+# (On a machine with enough RAM you can build locally instead: up -d --build)
+#
+# Only Caddy is reachable from the internet (ports 80/443). It serves the built React app,
+# forwards /api/* to the backend and gets the HTTPS certificate by itself.
+# Postgres and the backend have no published ports: Docker would open them to the internet,
+# bypassing the VM firewall.
+
+name: asimbv-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-asimbv_db}
+      POSTGRES_USER: ${POSTGRES_USER:-asimbv_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+    logging: *logging
+
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/anamariavoineag/asimbv-backend:latest}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Workstation GC: smaller memory footprint on a 1 GB VM.
+      DOTNET_gcServer: "0"
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-asimbv_db};Username=${POSTGRES_USER:-asimbv_user};Password=${POSTGRES_PASSWORD}
+      Admin__Email: ${ADMIN_EMAIL:-asociatiainfomatebv@gmail.com}
+      Admin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      Email__Password: ${SMTP_APP_PASSWORD:-}
+      App__PublicSiteUrl: https://${PUBLIC_DOMAIN:-asimbv.ro}
+      Cors__AllowedOrigins__0: https://${PUBLIC_DOMAIN:-asimbv.ro}
+      Uploads__Path: /app/uploads
+      DataProtection__KeysPath: /app/keys
+      # Safe only because the backend is reachable through Caddy alone (no published port).
+      ReverseProxy__TrustForwardedHeaders: "true"
+    volumes:
+      - uploads_data:/app/uploads
+      - dataprotection_keys:/app/keys
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal]
+    logging: *logging
+
+  caddy:
+    image: ${WEB_IMAGE:-ghcr.io/anamariavoineag/asimbv-web:latest}
+    build:
+      context: .
+      dockerfile: deploy/Caddy.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-asimbv.ro, www.asimbv.ro}
+      ACME_EMAIL: ${ACME_EMAIL:-asociatiainfomatebv@gmail.com}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    networks: [internal]
+    logging: *logging
+
+networks:
+  internal:
+
+volumes:
+  postgres_data:
+  uploads_data:
+  dataprotection_keys:
+  caddy_data:
+  caddy_config:
