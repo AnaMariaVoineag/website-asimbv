@@ -13,6 +13,7 @@ import PageHeader from '../components/PageHeader';
 import StateBlock from '../components/StateBlock';
 import Field from '../components/Field';
 import ImageListEditor from '../components/ImageListEditor';
+import NewsletterModal from '../components/NewsletterModal';
 
 const EMPTY = {
   title: '',
@@ -169,6 +170,7 @@ const EventForm = ({ id, initialForm, allPartners }) => {
   const [lang, setLang] = useState('ro');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [newsletterOpen, setNewsletterOpen] = useState(false);
 
   const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(initial), [form, initial]);
 
@@ -231,11 +233,20 @@ const EventForm = ({ id, initialForm, allPartners }) => {
     }
   };
 
+  const openNewsletter = () => {
+    if (dirty) {
+      toast('Salvează modificările înainte să trimiți newsletterul, ca abonații să primească varianta finală.', 'error');
+      return;
+    }
+    setNewsletterOpen(true);
+  };
+
   const parsedDate = formatParsedDate(form.date);
   const en = lang === 'en';
   const suffix = en ? 'En' : '';
 
   return (
+    <>
     <form onSubmit={save} className="adm-editor">
       <PageHeader
         title={isNew ? 'Eveniment nou' : 'Editează eveniment'}
@@ -244,6 +255,9 @@ const EventForm = ({ id, initialForm, allPartners }) => {
         <Link to="/admin/evenimente" className="adm-btn">← Înapoi</Link>
         {!isNew && (
           <a href={assetUrl(ROUTES.eventDetails(id))} target="_blank" rel="noreferrer" className="adm-btn">Vezi pe site ↗</a>
+        )}
+        {!isNew && (
+          <button type="button" className="adm-btn adm-btn-primary" onClick={openNewsletter}>✉ Trimite newsletter</button>
         )}
       </PageHeader>
 
@@ -348,6 +362,10 @@ const EventForm = ({ id, initialForm, allPartners }) => {
         </aside>
       </div>
     </form>
+    {newsletterOpen && (
+      <NewsletterModal eventId={id} eventTitle={initial.title} onClose={() => setNewsletterOpen(false)} />
+    )}
+    </>
   );
 };
 

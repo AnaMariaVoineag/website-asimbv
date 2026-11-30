@@ -116,6 +116,15 @@ export const adminApi = {
     remove: (id) => call(`/admin/partners/${id}`, { method: 'DELETE' }),
   },
 
+  newsletter: {
+    // draft: { subject?, intro? }; omitted fields get the server's defaults.
+    preview: (eventId, draft) => call(`/admin/newsletter/events/${eventId}/preview`, json('POST', draft)),
+    test: (eventId, draft) => call(`/admin/newsletter/events/${eventId}/test`, json('POST', draft)),
+    send: (eventId, draft) => call(`/admin/newsletter/events/${eventId}/send`, json('POST', draft)),
+    // The newsletter being sent or the last one sent (null after a backend restart).
+    status: () => call('/admin/newsletter/status'),
+  },
+
   subscribers: {
     list: () => call('/admin/subscribers'),
     remove: (id) => call(`/admin/subscribers/${id}`, { method: 'DELETE' }),

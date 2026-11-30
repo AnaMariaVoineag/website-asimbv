@@ -13,6 +13,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+// Event newsletters, sent in the background from the admin dashboard (one at a time).
+builder.Services.AddSingleton<NewsletterSender>();
 builder.Services.AddSingleton<RecentSubmissions>();
 // Current time, injected so date-based logic (announcement periods) can be tested.
 builder.Services.AddSingleton(TimeProvider.System);

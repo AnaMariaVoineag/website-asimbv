@@ -1,0 +1,144 @@
+using Backend.Data;
+using Backend.Models;
+using Backend.Security;
+using Backend.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace Backend.Controllers.Admin;
+
+/// <summary>Subject and intro typed in the dashboard. Null fields get the defaults.</summary>
+public record NewsletterDraftInput(string? Subject, string? Intro);
+
+public record NewsletterPreviewDto(
+    string Subject,
+    string Intro,
+    string Html,
+    int RecipientCount,
+    bool SmtpConfigured,
+    DateTime? LastSentAt,
+    int? LastRecipientCount,
+    string? TestRecipient);
+
+[ApiController]
+[Route("api/admin/newsletter")]
+[RequireAdmin]
+public class AdminNewsletterController : ControllerBase
+{
+    private const int SubjectMaxLength = 200;
+    private const int IntroMaxLength = 2000;
+    private const string NotConfigured =
+        "Trimiterea de emailuri nu este configurată pe server: completează SMTP_APP_PASSWORD în .env.";
+
+    private readonly AppDbContext _context;
+    private readonly NewsletterSender _sender;
+    private readonly AdminAuth _auth;
+    private readonly IConfiguration _config;
+    private readonly ILogger<AdminNewsletterController> _logger;
+
+    public AdminNewsletterController(
+        AppDbContext context,
+        NewsletterSender sender,
+        AdminAuth auth,
+        IConfiguration config,
+        ILogger<AdminNewsletterController> logger)
+    {
+        _context = context;
+        _sender = sender;
+        _auth = auth;
+        _config = config;
+        _logger = logger;
+    }
+
+    // POST api/admin/newsletter/events/5/preview: the email exactly as subscribers will get it.
+    [HttpPost("events/{id:int}/preview")]
+    public async Task<ActionResult<NewsletterPreviewDto>> Preview(int id, [FromBody] NewsletterDraftInput input)
+    {
+        var (item, subject, intro, problem) = await LoadDraftAsync(id, input);
+        if (problem is not null) return problem;
+
+        var site = NewsletterEmail.SiteUrl(_config);
+        var (html, _) = NewsletterEmail.Build(item!, subject, intro, site, $"{site}/dezabonare");
+        var recipients = await _context.NewsletterSubscribers.CountAsync(s => s.IsActive);
+
+        return new NewsletterPreviewDto(subject, intro, html, recipients, _sender.Settings.IsConfigured,
+            item!.NewsletterSentAt, item.NewsletterRecipientCount, _auth.Email);
+    }
+
+    // POST api/admin/newsletter/events/5/test: sends the email only to the admin address.
+    [HttpPost("events/{id:int}/test")]
+    public async Task<IActionResult> SendTest(int id, [FromBody] NewsletterDraftInput input, CancellationToken cancellationToken)
+    {
+        var (item, subject, intro, problem) = await LoadDraftAsync(id, input);
+        if (problem is not null) return problem;
+        if (!_sender.Settings.IsConfigured) return BadRequest(new { message = NotConfigured });
+
+        var to = _auth.Email;
+        if (to is null) return BadRequest(new { message = "Adresa de admin (Admin:Email) nu este configurată." });
+
+        try
+        {
+            await _sender.SendTestAsync(item!, $"[Test] {subject}", intro, to, cancellationToken);
+        }
+        catch (MailKit.Security.AuthenticationException ex)
+        {
+            _logger.LogError(ex, "[Newsletter] SMTP authentication failed (test email)");
+            return StatusCode(StatusCodes.Status502BadGateway,
+                new { message = "Autentificarea la serverul de email a eșuat. Verifică SMTP_APP_PASSWORD pe server." });
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "[Newsletter] Test email failed");
+            return StatusCode(StatusCodes.Status502BadGateway,
+                new { message = "Emailul de test nu a putut fi trimis. Detalii în logurile serverului." });
+        }
+
+        return Ok(new { sentTo = to });
+    }
+
+    // POST api/admin/newsletter/events/5/send: starts sending to every active subscriber.
+    [HttpPost("events/{id:int}/send")]
+    public async Task<ActionResult<NewsletterJobStatus>> Send(int id, [FromBody] NewsletterDraftInput input)
+    {
+        var (item, subject, intro, problem) = await LoadDraftAsync(id, input);
+        if (problem is not null) return problem;
+        if (!_sender.Settings.IsConfigured) return BadRequest(new { message = NotConfigured });
+
+        var recipients = await _context.NewsletterSubscribers.AsNoTracking()
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Id)
+            .Select(s => new NewsletterRecipient(s.Email, s.Name, s.UnsubscribeToken))
+            .ToListAsync();
+
+        if (recipients.Count == 0)
+            return BadRequest(new { message = "Nu există abonați activi." });
+
+        if (!_sender.TryStart(item!, subject, intro, recipients))
+            return Conflict(new { message = "Un newsletter este deja în curs de trimitere. Așteaptă să se termine." });
+
+        return Accepted(_sender.Status);
+    }
+
+    // GET api/admin/newsletter/status: the newsletter being sent or the last one (empty after a restart).
+    [HttpGet("status")]
+    public ActionResult<NewsletterJobStatus?> GetStatus() => Ok(_sender.Status);
+
+    private async Task<(EventItem? Item, string Subject, string Intro, ActionResult? Problem)> LoadDraftAsync(int id, NewsletterDraftInput input)
+    {
+        var item = await _context.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+        if (item is null)
+            return (null, "", "", NotFound(new { message = "Evenimentul nu mai există." }));
+
+        var subject = input.Subject?.Trim() is { Length: > 0 } typed ? typed : NewsletterEmail.DefaultSubject(item);
+        var intro = input.Intro ?? NewsletterEmail.DefaultIntro;
+
+        if (subject.Length > SubjectMaxLength)
+            return (item, subject, intro, BadRequest(new { message = $"Subiectul poate avea cel mult {SubjectMaxLength} de caractere." }));
+        if (intro.Length > IntroMaxLength)
+            return (item, subject, intro, BadRequest(new { message = $"Mesajul de început poate avea cel mult {IntroMaxLength} de caractere." }));
+        if (subject.Contains('\n') || subject.Contains('\r'))
+            return (item, subject, intro, BadRequest(new { message = "Subiectul trebuie să fie pe un singur rând." }));
+
+        return (item, subject, intro, null);
+    }
+}

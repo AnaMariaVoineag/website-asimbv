@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { adminApi } from '../adminApi';
 import { useConfirm, useToast } from '../contexts';
-import { matchesSearch, plural } from '../format';
+import { formatDateTime, matchesSearch, plural } from '../format';
 import { useAdminResource } from '../useAdminResource';
 import { getBuiltInEnglish } from '../../dictionaries/eventTranslations';
 import { ROUTES } from '../../constants/routes';
 import { assetUrl } from '../../utils/assetUrl';
 import { parseRoDate } from '../../utils/events';
+import NewsletterModal from '../components/NewsletterModal';
 import PageHeader from '../components/PageHeader';
 import StateBlock from '../components/StateBlock';
 import { CATEGORY_LABELS } from '../options';
@@ -17,6 +18,7 @@ const EventsListPage = () => {
   const navigate = useNavigate();
   const toast = useToast();
   const confirm = useConfirm();
+  const [newsletterEvent, setNewsletterEvent] = useState(null);
   const [search, setSearch] = useState('');
   const resource = useAdminResource('events', () => adminApi.events.list());
 
@@ -104,6 +106,14 @@ const EventsListPage = () => {
                         <span className="adm-tag">{plural(e.imageCount, 'imagine', 'imagini')}</span>
                         {e.partnerCount > 0 && <span className="adm-tag">{plural(e.partnerCount, 'partener', 'parteneri')}</span>}
                         {e.hasForm && <span className="adm-tag">formular</span>}
+                        {e.newsletterSentAt && (
+                          <span
+                            className="adm-tag adm-tag-ok"
+                            title={`Trimis pe ${formatDateTime(e.newsletterSentAt)}${e.newsletterRecipientCount != null ? `, către ${e.newsletterRecipientCount} abonați` : ''}`}
+                          >
+                            newsletter ✓
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="adm-row-actions" onClick={(ev) => ev.stopPropagation()}>
@@ -116,6 +126,7 @@ const EventsListPage = () => {
                       >
                         ↗
                       </a>
+                      <button type="button" className="adm-icon-btn" onClick={() => setNewsletterEvent(e)} title="Trimite newsletter">✉</button>
                       <Link className="adm-icon-btn" to={`/admin/evenimente/${e.id}`} title="Editează">✎</Link>
                       <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(e)} title="Șterge">🗑</button>
                     </td>
@@ -126,6 +137,24 @@ const EventsListPage = () => {
           </table>
         )}
       </div>
+
+      {newsletterEvent && (
+        <NewsletterModal
+          eventId={newsletterEvent.id}
+          eventTitle={newsletterEvent.title}
+          onClose={() => setNewsletterEvent(null)}
+          onSent={(status) => {
+            if (status.sent === 0) return;
+            resource.setData((list) =>
+              list.map((x) =>
+                x.id === status.eventId
+                  ? { ...x, newsletterSentAt: status.finishedAt, newsletterRecipientCount: status.sent }
+                  : x,
+              ),
+            );
+          }}
+        />
+      )}
     </>
   );
 };

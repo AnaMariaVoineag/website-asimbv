@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Backend.Models;
 
 public class EventItem
@@ -25,4 +27,10 @@ public class EventItem
     public string? TitleEn { get; set; }
     public string? DescriptionEn { get; set; }
     public string? LongDescriptionEn { get; set; }
+
+    // Last newsletter sent about this event, shown in the admin dashboard. Not part of the public API.
+    [JsonIgnore]
+    public DateTime? NewsletterSentAt { get; set; }
+    [JsonIgnore]
+    public int? NewsletterRecipientCount { get; set; }
 }

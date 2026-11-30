@@ -164,6 +164,16 @@ The frontend calls `GET /api/announcements/active` (200 with JSON while active, 
 to the home page outside the period. To change the dates: edit `appsettings.json`, push, wait for the green check, deploy. The
 response is cached for up to 5 minutes.
 
+### Newsletter
+
+* New subscribers get a welcome email automatically. Every email is sent from the association's Gmail account through
+  an App Password stored as `SMTP_APP_PASSWORD` in the server's `.env` (without it, nothing is sent and the backend logs `SMTP not configured`).
+* To announce an event: admin dashboard -> Evenimente -> open the event (or the envelope icon in the list) -> **Trimite newsletter**.
+  The dialog shows a live preview built from the saved event (title, date, short description, first image, sign-up link),
+  lets you edit the subject and intro, send a test to the admin address, then send to every active subscriber.
+* Emails go out one by one in the background, each with the subscriber's own unsubscribe link. Gmail allows about
+  500 emails a day per account. A backend restart stops a newsletter that is still being sent.
+
 ### Backups
 
 `deploy/backup.sh` dumps the database and the uploads folder daily (cron, 03:30, last 14 days kept). Details and restore steps: `deploy/DEPLOY.md`.

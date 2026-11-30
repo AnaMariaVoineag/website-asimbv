@@ -49,7 +49,9 @@ public record AdminEventSummaryDto(
     string? Cover,
     int ImageCount,
     int PartnerCount,
-    bool HasForm);
+    bool HasForm,
+    DateTime? NewsletterSentAt,
+    int? NewsletterRecipientCount);
 
 [ApiController]
 [Route("api/admin/events")]
@@ -90,7 +92,9 @@ public class AdminEventsController : ControllerBase
                 e.Id, e.Title, e.TitleEn, e.Date, e.Category,
                 images.FirstOrDefault(), images.Count,
                 partnerCounts.GetValueOrDefault(e.Id),
-                !string.IsNullOrWhiteSpace(e.FormUrl));
+                !string.IsNullOrWhiteSpace(e.FormUrl),
+                e.NewsletterSentAt,
+                e.NewsletterRecipientCount);
         }).ToList();
     }
 

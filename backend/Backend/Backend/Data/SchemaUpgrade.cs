@@ -16,6 +16,8 @@ public static class SchemaUpgrade
         ("Events",          "TitleEn",           "text",                           "TEXT"),
         ("Events",          "DescriptionEn",     "text",                           "TEXT"),
         ("Events",          "LongDescriptionEn", "text",                           "TEXT"),
+        ("Events",          "NewsletterSentAt",  "timestamp with time zone",       "TEXT"),
+        ("Events",          "NewsletterRecipientCount", "integer",                  "INTEGER"),
         ("Partners",        "Label",             "text",                           "TEXT"),
         ("Partners",        "LabelEn",           "text",                           "TEXT"),
     ];
