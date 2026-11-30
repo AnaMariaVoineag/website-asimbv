@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { adminApi } from '../adminApi';
-import { useToast } from '../contexts';
+import { useConfirm, useToast } from '../contexts';
 import { downloadCsv, formatDate, formatDateTime, matchesSearch, todayStamp } from '../format';
 import { useAdminResource } from '../useAdminResource';
 import PageHeader from '../components/PageHeader';
@@ -10,6 +10,7 @@ import StateBlock from '../components/StateBlock';
 const SubscribersPage = () => {
   const { refreshStats } = useOutletContext();
   const toast = useToast();
+  const confirm = useConfirm();
   const resource = useAdminResource('subscribers', () => adminApi.subscribers.list());
   const [search, setSearch] = useState('');
   const [showInactive, setShowInactive] = useState(false);
@@ -38,9 +39,16 @@ const SubscribersPage = () => {
     );
 
   const remove = async (s) => {
-    if (!window.confirm(`Ștergi definitiv adresa ${s.email} din baza de date? (ex. la o cerere GDPR de ștergere)`)) return;
     try {
-      await adminApi.subscribers.remove(s.id);
+      const confirmed = await confirm({
+        title: 'Ștergi definitiv adresa?',
+        message: <><strong>{s.email}</strong> este eliminată din baza de date, de exemplu la o cerere GDPR. Acțiunea nu poate fi anulată.</>,
+        confirmLabel: 'Șterge adresa',
+        workingLabel: 'Se șterge…',
+        tone: 'danger',
+        action: () => adminApi.subscribers.remove(s.id),
+      });
+      if (!confirmed) return;
       resource.setData((items) => items.filter((x) => x.id !== s.id));
       refreshStats();
       toast('Adresa a fost ștearsă.');

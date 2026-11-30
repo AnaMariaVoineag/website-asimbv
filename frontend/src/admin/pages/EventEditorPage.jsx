@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { adminApi } from '../adminApi';
-import { useToast } from '../contexts';
+import { useConfirm, useToast } from '../contexts';
 import { plural } from '../format';
 import { useAdminResource } from '../useAdminResource';
 import { CATEGORY_LABELS, LIMITS } from '../options';
@@ -161,6 +161,7 @@ const EventForm = ({ id, initialForm, allPartners }) => {
   const isNew = !id;
   const navigate = useNavigate();
   const toast = useToast();
+  const confirm = useConfirm();
   const { refreshStats } = useOutletContext();
 
   const [form, setForm] = useState(initialForm);
@@ -212,9 +213,16 @@ const EventForm = ({ id, initialForm, allPartners }) => {
   };
 
   const remove = async () => {
-    if (!window.confirm(`Ștergi evenimentul „${form.title}”? Dispare de pe site și nu poate fi recuperat.`)) return;
     try {
-      await adminApi.events.remove(id);
+      const confirmed = await confirm({
+        title: 'Ștergi evenimentul?',
+        message: <><strong>{form.title}</strong> dispare de pe site și nu poate fi recuperat.</>,
+        confirmLabel: 'Șterge evenimentul',
+        workingLabel: 'Se șterge…',
+        tone: 'danger',
+        action: () => adminApi.events.remove(id),
+      });
+      if (!confirmed) return;
       refreshStats();
       toast('Evenimentul a fost șters.');
       navigate('/admin/evenimente');

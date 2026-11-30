@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { adminApi, forgetSession, onUnauthorized, readSession, storeSession } from './adminApi';
 import { AdminAuthContext } from './contexts';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import ConfirmProvider from './components/ConfirmProvider';
 import ToastProvider from './components/ToastProvider';
 import AdminLayout from './components/AdminLayout';
 import LoginPage from './pages/LoginPage';
@@ -50,6 +51,7 @@ const AdminApp = () => {
     <AdminAuthContext.Provider value={auth}>
       <ToastProvider>
         <div className="adm-root">
+          <ConfirmProvider>
           {session ? (
             <Routes>
               <Route path="/admin" element={<AdminLayout />}>
@@ -66,6 +68,7 @@ const AdminApp = () => {
           ) : (
             <LoginPage />
           )}
+          </ConfirmProvider>
         </div>
       </ToastProvider>
     </AdminAuthContext.Provider>

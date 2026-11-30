@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { adminApi } from '../adminApi';
-import { useToast } from '../contexts';
+import { useConfirm, useToast } from '../contexts';
 import { matchesSearch, plural } from '../format';
 import { useAdminResource } from '../useAdminResource';
 import { getBuiltInEnglish } from '../../dictionaries/eventTranslations';
@@ -16,6 +16,7 @@ const EventsListPage = () => {
   const { refreshStats } = useOutletContext();
   const navigate = useNavigate();
   const toast = useToast();
+  const confirm = useConfirm();
   const [search, setSearch] = useState('');
   const resource = useAdminResource('events', () => adminApi.events.list());
 
@@ -25,9 +26,16 @@ const EventsListPage = () => {
   );
 
   const remove = async (event) => {
-    if (!window.confirm(`Ștergi evenimentul „${event.title}”? Dispare de pe site și nu poate fi recuperat.`)) return;
     try {
-      await adminApi.events.remove(event.id);
+      const confirmed = await confirm({
+        title: 'Ștergi evenimentul?',
+        message: <><strong>{event.title}</strong> dispare de pe site și nu poate fi recuperat.</>,
+        confirmLabel: 'Șterge evenimentul',
+        workingLabel: 'Se șterge…',
+        tone: 'danger',
+        action: () => adminApi.events.remove(event.id),
+      });
+      if (!confirmed) return;
       resource.setData((list) => list.filter((e) => e.id !== event.id));
       refreshStats();
       toast('Evenimentul a fost șters.');

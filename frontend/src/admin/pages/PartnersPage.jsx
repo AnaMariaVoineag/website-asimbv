@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { adminApi } from '../adminApi';
-import { useToast } from '../contexts';
+import { useConfirm, useToast } from '../contexts';
 import { matchesSearch } from '../format';
 import { PARTNER_TYPE_LABELS } from '../options';
 import { useAdminResource } from '../useAdminResource';
@@ -120,6 +120,7 @@ const PartnerDialog = ({ partner, nextOrder, onClose, onSaved }) => {
 const PartnersPage = () => {
   const { refreshStats } = useOutletContext();
   const toast = useToast();
+  const confirm = useConfirm();
   const resource = useAdminResource('partners', () => adminApi.partners.list());
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null); // null | 'new' | partner
@@ -142,9 +143,16 @@ const PartnersPage = () => {
 
   const remove = async (p) => {
     const where = p.eventCount > 0 ? ` Va fi scos și de pe ${p.eventCount} pagini de evenimente.` : '';
-    if (!window.confirm(`Ștergi partenerul „${p.name}”?${where}`)) return;
     try {
-      await adminApi.partners.remove(p.id);
+      const confirmed = await confirm({
+        title: 'Ștergi partenerul?',
+        message: <><strong>{p.name}</strong> este șters definitiv.{where}</>,
+        confirmLabel: 'Șterge partenerul',
+        workingLabel: 'Se șterge…',
+        tone: 'danger',
+        action: () => adminApi.partners.remove(p.id),
+      });
+      if (!confirmed) return;
       resource.setData((list) => list.filter((x) => x.id !== p.id));
       refreshStats();
       toast('Partenerul a fost șters.');

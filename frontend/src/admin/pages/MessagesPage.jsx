@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../adminApi';
-import { useToast } from '../contexts';
+import { useConfirm, useToast } from '../contexts';
 import { downloadCsv, formatDateTime, formatRelative, matchesSearch, todayStamp } from '../format';
 import { useAdminResource } from '../useAdminResource';
 import PageHeader from '../components/PageHeader';
@@ -93,6 +93,7 @@ const MessageDetail = ({ message, onChange, onDelete }) => {
 const MessagesPage = () => {
   const { refreshStats } = useOutletContext();
   const toast = useToast();
+  const confirm = useConfirm();
   const [searchParams, setSearchParams] = useSearchParams();
   const [tab, setTab] = useState('inbox');
   const [search, setSearch] = useState('');
@@ -139,9 +140,16 @@ const MessagesPage = () => {
   }, [selected?.id]);
 
   const remove = async (m) => {
-    if (!window.confirm(`Ștergi definitiv mesajul de la ${m.name}? Acțiunea nu poate fi anulată.`)) return;
     try {
-      await adminApi.messages.remove(m.id);
+      const confirmed = await confirm({
+        title: 'Ștergi mesajul?',
+        message: <>Mesajul de la <strong>{m.name}</strong> este șters definitiv. Acțiunea nu poate fi anulată.</>,
+        confirmLabel: 'Șterge mesajul',
+        workingLabel: 'Se șterge…',
+        tone: 'danger',
+        action: () => adminApi.messages.remove(m.id),
+      });
+      if (!confirmed) return;
       setData((list) => (list ?? []).filter((x) => x.id !== m.id));
       select(null);
       refreshStats();
