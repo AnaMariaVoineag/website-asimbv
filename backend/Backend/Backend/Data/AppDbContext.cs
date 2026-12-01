@@ -38,7 +38,7 @@ public class AppDbContext : DbContext
                 Title = "Înființare ASIMBv",
                 Category = "Social",
                 Description = "Punctul de pornire al asociației: un grup de studenți motivați de la Facultatea de Matematică și Informatică Brașov au unit forțele pentru a crea vocea oficială a studenților din cadrul facultății.",
-                Images = "[\"/poze_evenimente/Infiintare_ASIMBV.png\"]"
+                Images = "[\"/poze_evenimente/Infiintare_ASIMBV.webp\"]"
             },
             new EventItem
             {
@@ -47,7 +47,7 @@ public class AppDbContext : DbContext
                 Title = "Student Login",
                 Category = "Social",
                 Description = "Evenimentul emblematic dedicat noilor studenți din anul 1, menit să le ofere ghidare în cadrul mediului universitar, networking și un start excelent în viața de facultate.",
-                Images = "[\"/poze_evenimente/Student_Login_2025/img1.png\",\"/poze_evenimente/Student_Login_2025/img2.png\",\"/poze_evenimente/Student_Login_2025/img3.png\",\"/poze_evenimente/Student_Login_2025/img4.png\"]"
+                Images = "[\"/poze_evenimente/Student_Login_2025/img1.webp\",\"/poze_evenimente/Student_Login_2025/img2.webp\",\"/poze_evenimente/Student_Login_2025/img3.webp\",\"/poze_evenimente/Student_Login_2025/img4.webp\"]"
             },
             new EventItem
             {
@@ -56,7 +56,7 @@ public class AppDbContext : DbContext
                 Title = "Afiliere Uniunea Studenților din România UNI",
                 Category = "Social",
                 Description = "Recunoașterea și afilierea oficială a asociației în cadrul federației naționale UNI, deschizând oportunități extinse de reprezentare.",
-                Images = "[\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img1.png\",\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img2.png\"]"
+                Images = "[\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img1.webp\",\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img2.webp\"]"
             },
             new EventItem
             {
@@ -65,7 +65,7 @@ public class AppDbContext : DbContext
                 Title = "Promovare Târg Practică Anul II",
                 Category = "Workshop",
                 Description = "Prezentarea oportunităților de internship și stagii de practică la companii tech partenere din Brașov pentru studenții facultății.",
-                Images = "[\"/poze_evenimente/Promovare_targ_practica_anul_II/img1.png\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img2.png\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img3.png\"]"
+                Images = "[\"/poze_evenimente/Promovare_targ_practica_anul_II/img1.webp\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img2.webp\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img3.webp\"]"
             },
             new EventItem
             {
@@ -74,7 +74,7 @@ public class AppDbContext : DbContext
                 Title = "Hackathon Transilvania Codestorm@MI",
                 Category = "Competition",
                 Description = "Competiție intensivă de 24 de ore în care echipe de studenți dezvoltă aplicații software inovatoare și concurează pentru premii speciale.",
-                Images = "[\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img1.png\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img2.png\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img3.png\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img4.png\"]"
+                Images = "[\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img1.webp\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img2.webp\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img3.webp\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img4.webp\"]"
             },
             new EventItem
             {
@@ -83,7 +83,7 @@ public class AppDbContext : DbContext
                 Title = "Workshop ASIMBv x BEST Brașov",
                 Category = "Workshop",
                 Description = "Atelier practic de dezvoltare abilități tehnice și soft skills organizat în parteneriat cu organizația inginerească BEST Brașov.",
-                Images = "[\"/poze_evenimente/workshop_asimbv_best/img1.png\"]"
+                Images = "[\"/poze_evenimente/workshop_asimbv_best/img1.webp\"]"
             },
             new EventItem
             {
@@ -92,7 +92,7 @@ public class AppDbContext : DbContext
                 Title = "Adunarea Generală UNI București",
                 Category = "Social",
                 Description = "Delegația ASIMBv a participat activ la dezbaterile și deciziile statutare din cadrul Adunării Generale Naționale UNI.",
-                Images = "[\"/poze_evenimente/AG_UNI_Bucuresti/img1.png\",\"/poze_evenimente/AG_UNI_Bucuresti/img2.png\"]"
+                Images = "[\"/poze_evenimente/AG_UNI_Bucuresti/img1.webp\",\"/poze_evenimente/AG_UNI_Bucuresti/img2.webp\"]"
             },
             new EventItem
             {
@@ -128,7 +128,7 @@ public class AppDbContext : DbContext
                 Title = "Adunarea Generală UNI Alba Iulia",
                 Category = "Social",
                 Description = "Reprezentarea intereselor studenților brașoveni și stabilirea direcțiilor strategice ale mișcării studențești pentru noul an universitar.",
-                Images = "[\"/poze_evenimente/AG_UNI_Alba_Iulia/img1.png\"]"
+                Images = "[\"/poze_evenimente/AG_UNI_Alba_Iulia/img1.webp\"]"
             },
             new EventItem
             {
@@ -137,7 +137,7 @@ public class AppDbContext : DbContext
                 Title = "Student Login Ediția 2026",
                 Category = "Social",
                 Description = "Ghidul complet de bun venit pentru noua generație de boboci la Facultatea de Matematică și Informatică.",
-                Images = "[\"/poze_evenimente/Student_Login_2026/img2.png\",\"/poze_evenimente/Student_Login_2026/img3.png\"]"
+                Images = "[\"/poze_evenimente/Student_Login_2026/img2.webp\",\"/poze_evenimente/Student_Login_2026/img3.webp\"]"
             }
         );
     }

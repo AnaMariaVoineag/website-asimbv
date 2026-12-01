@@ -44,7 +44,7 @@ const ImageListEditor = ({ images, onChange }) => {
         <span className="adm-muted">sau</span>
         <input
           className="adm-input"
-          placeholder="/poze_evenimente/folder/imagine.png"
+          placeholder="/poze_evenimente/folder/imagine.webp"
           value={path}
           onChange={(e) => setPath(e.target.value)}
           onKeyDown={(e) => {

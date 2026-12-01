@@ -174,6 +174,14 @@ response is cached for up to 5 minutes.
 * Emails go out one by one in the background, each with the subscriber's own unsubscribe link. Gmail allows about
   500 emails a day per account. A backend restart stops a newsletter that is still being sent.
 
+### Photos
+
+The site runs on a small server (1 GB RAM, 50 Mbps), so keep images light: WebP, up to about 2000 px on the long side,
+a few hundred KB each. Photos uploaded from the admin dashboard are converted to WebP in the browser automatically
+(logos and GIFs are left as they are). Photos added by hand to `frontend/public/poze_evenimente` should be converted
+first (for example with `cwebp -q 82 in.png -o out.webp` or any image tool). The uncompressed originals of the first
+batch are kept locally in `_poze_originale/` (not in git).
+
 ### Backups
 
 `deploy/backup.sh` dumps the database and the uploads folder daily (cron, 03:30, last 14 days kept). Details and restore steps: `deploy/DEPLOY.md`.

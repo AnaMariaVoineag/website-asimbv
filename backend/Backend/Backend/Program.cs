@@ -227,17 +227,17 @@ using (var scope = app.Services.CreateScope())
                 // --- Populate Images for all events (only where Images is NULL or empty) ---
                 var imageUpdates = new Dictionary<int, string>
                 {
-                    [1]  = "[\"/poze_evenimente/Infiintare_ASIMBV.png\"]",
-                    [2]  = "[\"/poze_evenimente/Student_Login_2025/img1.png\",\"/poze_evenimente/Student_Login_2025/img2.png\",\"/poze_evenimente/Student_Login_2025/img3.png\",\"/poze_evenimente/Student_Login_2025/img4.png\"]",
-                    [4]  = "[\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img1.png\",\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img2.png\"]",
-                    [6]  = "[\"/poze_evenimente/Promovare_targ_practica_anul_II/img1.png\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img2.png\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img3.png\"]",
-                    [7]  = "[\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img1.png\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img2.png\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img3.png\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img4.png\"]",
-                    [8]  = "[\"/poze_evenimente/workshop_asimbv_best/img1.png\"]",
-                    [9]  = "[\"/poze_evenimente/AG_UNI_Bucuresti/img1.png\",\"/poze_evenimente/AG_UNI_Bucuresti/img2.png\"]",
+                    [1]  = "[\"/poze_evenimente/Infiintare_ASIMBV.webp\"]",
+                    [2]  = "[\"/poze_evenimente/Student_Login_2025/img1.webp\",\"/poze_evenimente/Student_Login_2025/img2.webp\",\"/poze_evenimente/Student_Login_2025/img3.webp\",\"/poze_evenimente/Student_Login_2025/img4.webp\"]",
+                    [4]  = "[\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img1.webp\",\"/poze_evenimente/Afiliere_Uniunea_Studenților_din_România_UNI/img2.webp\"]",
+                    [6]  = "[\"/poze_evenimente/Promovare_targ_practica_anul_II/img1.webp\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img2.webp\",\"/poze_evenimente/Promovare_targ_practica_anul_II/img3.webp\"]",
+                    [7]  = "[\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img1.webp\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img2.webp\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img3.webp\",\"/poze_evenimente/voluntariat_Hackathon_Transilvania_Codestorm@MI/img4.webp\"]",
+                    [8]  = "[\"/poze_evenimente/workshop_asimbv_best/img1.webp\"]",
+                    [9]  = "[\"/poze_evenimente/AG_UNI_Bucuresti/img1.webp\",\"/poze_evenimente/AG_UNI_Bucuresti/img2.webp\"]",
                     [10] = "[\"/poze_evenimente/voluntariat_Zilele_UNI_x_ASIMBv_x_ASSM/img1.png\",\"/poze_evenimente/voluntariat_Zilele_UNI_x_ASIMBv_x_ASSM/img2.png\"]",
                     [11] = "[\"/poze_evenimente/bootcamp_uni_centru_vest/img1.png\",\"/poze_evenimente/bootcamp_uni_centru_vest/img2.png\"]",
-                    [13] = "[\"/poze_evenimente/AG_UNI_Alba_Iulia/img1.png\"]",
-                    [14] = "[\"/poze_evenimente/Student_Login_2026/img2.png\",\"/poze_evenimente/Student_Login_2026/img3.png\"]",
+                    [13] = "[\"/poze_evenimente/AG_UNI_Alba_Iulia/img1.webp\"]",
+                    [14] = "[\"/poze_evenimente/Student_Login_2026/img2.webp\",\"/poze_evenimente/Student_Login_2026/img3.webp\"]",
                 };
 
                 foreach (var (id, images) in imageUpdates)
@@ -266,6 +266,7 @@ using (var syncScope = app.Services.CreateScope())
     // Columns added after the tables were first created (message status, English event texts).
     SchemaUpgrade.Apply(syncDb);
     EventContentSync.Apply(syncDb);
+    ImagePathSync.Apply(syncDb);
     PartnerSync.Apply(syncDb);
 
     // EnsureCreated() never alters an existing table, so add the unique email index to databases
