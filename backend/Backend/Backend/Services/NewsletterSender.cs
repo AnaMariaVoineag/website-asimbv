@@ -60,10 +60,10 @@ public sealed class NewsletterSender
     }
 
     /// <summary>Sends the email to one address (the admin), with a link to the unsubscribe page that unsubscribes nobody.</summary>
-    public async Task SendTestAsync(EventItem item, string subject, string intro, string toEmail, CancellationToken cancellationToken)
+    public async Task SendTestAsync(EventItem item, bool upcoming, string subject, string intro, string toEmail, CancellationToken cancellationToken)
     {
         var site = NewsletterEmail.SiteUrl(_config);
-        var message = BuildMessage(item, subject, intro, site, new NewsletterRecipient(toEmail, "", ""), $"{site}/dezabonare");
+        var message = BuildMessage(item, upcoming, subject, intro, site, new NewsletterRecipient(toEmail, "", ""), $"{site}/dezabonare");
 
         using var client = await ConnectAsync(cancellationToken);
         await client.SendAsync(message, cancellationToken);
@@ -71,7 +71,7 @@ public sealed class NewsletterSender
     }
 
     /// <summary>Starts sending in the background. False when another newsletter is still being sent.</summary>
-    public bool TryStart(EventItem item, string subject, string intro, IReadOnlyList<NewsletterRecipient> recipients)
+    public bool TryStart(EventItem item, bool upcoming, string subject, string intro, IReadOnlyList<NewsletterRecipient> recipients)
     {
         lock (_lock)
         {
@@ -79,7 +79,7 @@ public sealed class NewsletterSender
             _status = new NewsletterJobStatus(item.Id, item.Title, subject, recipients.Count, 0, 0, true, DateTime.UtcNow, null, null);
         }
 
-        _ = Task.Run(() => RunAsync(item, subject, intro, recipients));
+        _ = Task.Run(() => RunAsync(item, upcoming, subject, intro, recipients));
         return true;
     }
 
@@ -91,7 +91,7 @@ public sealed class NewsletterSender
         }
     }
 
-    private async Task RunAsync(EventItem item, string subject, string intro, IReadOnlyList<NewsletterRecipient> recipients)
+    private async Task RunAsync(EventItem item, bool upcoming, string subject, string intro, IReadOnlyList<NewsletterRecipient> recipients)
     {
         var site = NewsletterEmail.SiteUrl(_config);
         SmtpClient? client = null;
@@ -103,7 +103,7 @@ public sealed class NewsletterSender
             foreach (var recipient in recipients)
             {
                 _stopping.ThrowIfCancellationRequested();
-                var message = BuildMessage(item, subject, intro, site, recipient,
+                var message = BuildMessage(item, upcoming, subject, intro, site, recipient,
                     NewsletterEmail.UnsubscribePageUrl(site, recipient.UnsubscribeToken));
 
                 var delivered = false;
@@ -191,7 +191,7 @@ public sealed class NewsletterSender
         }
     }
 
-    private MimeMessage BuildMessage(EventItem item, string subject, string intro, string site, NewsletterRecipient recipient, string unsubscribeUrl)
+    private MimeMessage BuildMessage(EventItem item, bool upcoming, string subject, string intro, string site, NewsletterRecipient recipient, string unsubscribeUrl)
     {
         var settings = Settings;
         var message = new MimeMessage();
@@ -201,7 +201,7 @@ public sealed class NewsletterSender
         // Mail apps (Gmail, Outlook) show their own "Unsubscribe" button for this header.
         message.Headers.Add("List-Unsubscribe", $"<{unsubscribeUrl}>");
 
-        var (html, text) = NewsletterEmail.Build(item, subject, intro, site, unsubscribeUrl);
+        var (html, text) = NewsletterEmail.Build(item, upcoming, subject, intro, site, unsubscribeUrl);
         message.Body = new BodyBuilder { HtmlBody = html, TextBody = text }.ToMessageBody();
         return message;
     }

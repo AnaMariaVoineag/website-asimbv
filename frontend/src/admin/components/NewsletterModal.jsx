@@ -210,6 +210,11 @@ const NewsletterModal = ({ eventId, eventTitle, onClose, onSent }) => {
               </div>
             )}
             {job && <JobProgress job={job} />}
+            <p className="adm-field-hint adm-hint-box">
+              {preview.upcoming
+                ? 'Eveniment viitor: emailul îi invită pe abonați și include butonul „Înscrie-te” dacă evenimentul are formular.'
+                : 'Eveniment trecut: emailul e un recap, fără butonul de înscriere. Subiectul și mesajul se pot schimba mai jos.'}
+            </p>
 
             <Field label="Subiect" required count={draft.subject.length} max={SUBJECT_MAX}>
               <input className="adm-input" maxLength={SUBJECT_MAX} value={draft.subject} onChange={edit('subject')} disabled={running} />

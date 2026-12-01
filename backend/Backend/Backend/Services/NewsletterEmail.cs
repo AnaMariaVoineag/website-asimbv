@@ -1,15 +1,48 @@
+using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 using Backend.Controllers.Admin;
 using Backend.Models;
 
 namespace Backend.Services;
 
-/// <summary>The newsletter email sent about an event: subject, intro, then the event card.</summary>
-public static class NewsletterEmail
+/// <summary>
+/// The newsletter email sent about an event: subject, intro, then the event card. The wording depends on
+/// whether the event is still to come (an invitation, with the sign-up button) or already over (a recap).
+/// </summary>
+public static partial class NewsletterEmail
 {
-    public const string DefaultIntro = "Salut! Avem un eveniment nou și ne-ar plăcea să fii alături de noi.";
+    public static string DefaultIntro(bool upcoming) => upcoming
+        ? "Salut! Avem un eveniment nou și ne-ar plăcea să fii alături de noi."
+        : "Salut! Îți povestim ce s-a întâmplat la unul dintre cele mai recente evenimente ASIMBV.";
 
-    public static string DefaultSubject(EventItem item) => $"Eveniment nou: {item.Title}";
+    public static string DefaultSubject(EventItem item, bool upcoming) =>
+        upcoming ? $"Eveniment nou: {item.Title}" : $"Ce s-a întâmplat la {item.Title}";
+
+    private static readonly string[] Months =
+        ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
+
+    [GeneratedRegex(@"(?:(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s+)?(\p{L}+)\s+(\d{4})")]
+    private static partial Regex RomanianDate();
+
+    /// <summary>
+    /// Same rule as the website (utils/events.js): upcoming while its last day ("21-24 mai 2026" -> 24 May,
+    /// "Septembrie 2026" -> the whole month) is today or later. A date that can't be read counts as past.
+    /// </summary>
+    public static bool IsUpcoming(string? date, DateOnly today)
+    {
+        if (string.IsNullOrWhiteSpace(date)) return false;
+        var match = RomanianDate().Match(date.ToLower(CultureInfo.GetCultureInfo("ro-RO")));
+        if (!match.Success) return false;
+
+        var month = Array.IndexOf(Months, match.Groups[3].Value) + 1;
+        if (month == 0 || !int.TryParse(match.Groups[4].Value, out var year) || year is < 1 or > 9999) return false;
+
+        var dayText = match.Groups[2].Success ? match.Groups[2].Value : match.Groups[1].Success ? match.Groups[1].Value : null;
+        var lastDay = DateTime.DaysInMonth(year, month);
+        var day = dayText is null ? lastDay : Math.Min(int.Parse(dayText), lastDay);
+        return new DateOnly(year, month, Math.Max(day, 1)) >= today;
+    }
 
     public static string SiteUrl(IConfiguration config) =>
         (config["App:PublicSiteUrl"] is { Length: > 0 } url ? url : "https://asimbv.ro").TrimEnd('/');
@@ -34,13 +67,16 @@ public static class NewsletterEmail
         return $"{siteUrl}/{string.Join('/', segments)}";
     }
 
-    public static (string Html, string Text) Build(EventItem item, string subject, string intro, string siteUrl, string unsubscribeUrl)
+    public static (string Html, string Text) Build(EventItem item, bool upcoming, string subject, string intro, string siteUrl, string unsubscribeUrl)
     {
         static string H(string? value) => WebUtility.HtmlEncode(value ?? "");
 
         var eventUrl = EventUrl(siteUrl, item.Id);
         var cover = AbsoluteUrl(siteUrl, AdminEventsController.ParseImages(item.Images).FirstOrDefault());
-        var formUrl = string.IsNullOrWhiteSpace(item.FormUrl) ? null : item.FormUrl.Trim();
+        // Sign-up forms are only offered for events that are still to come.
+        var formUrl = !upcoming || string.IsNullOrWhiteSpace(item.FormUrl) ? null : item.FormUrl.Trim();
+        var label = upcoming ? "Eveniment nou" : "Recap eveniment";
+        var detailsLabel = upcoming ? "Vezi detalii" : "Vezi poze și detalii";
         var introText = intro.Replace("\r\n", "\n").Trim();
         var year = DateTime.UtcNow.Year;
 
@@ -65,7 +101,7 @@ public static class NewsletterEmail
             <div style="display:none;max-height:0;overflow:hidden;opacity:0">{H(item.Description)}</div>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:24px 12px"><tr><td align="center">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;font-family:'Segoe UI',Roboto,Arial,sans-serif">
-            <tr><td style="background:#003977;padding:18px 28px;text-align:center;color:#ffffff;font-size:13px;letter-spacing:1px;text-transform:uppercase">ASIMBV · Eveniment nou</td></tr>
+            <tr><td style="background:#003977;padding:18px 28px;text-align:center;color:#ffffff;font-size:13px;letter-spacing:1px;text-transform:uppercase">ASIMBV · {label}</td></tr>
             {coverRow}
             <tr><td style="padding:28px">
             {introBlock}
@@ -73,7 +109,7 @@ public static class NewsletterEmail
             <p style="margin:0 0 16px;color:#003977;font-size:14px;font-weight:600">{H(item.Date)}</p>
             <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:1.65">{H(item.Description)}</p>
             <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-            <td style="border-radius:8px;background:#003977"><a href="{H(eventUrl)}" style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none">Vezi detalii</a></td>
+            <td style="border-radius:8px;background:#003977"><a href="{H(eventUrl)}" style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none">{H(detailsLabel)}</a></td>
             {formButton}
             </tr></table>
             </td></tr>
@@ -96,7 +132,7 @@ public static class NewsletterEmail
             "",
             item.Description,
             "",
-            $"Vezi detalii: {eventUrl}",
+            $"{detailsLabel}: {eventUrl}",
             formUrl is null ? null : $"Înscrie-te: {formUrl}",
             "",
             "--",
