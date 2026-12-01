@@ -122,6 +122,18 @@
   gap: 12px;
 }
 
+.event-upcoming-badge {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
 .event-date {
   display: flex;
   align-items: center;

@@ -3,6 +3,7 @@ import { ROUTES } from '../../constants/routes';
 import { useI18n } from '../../context/I18nContext';
 import { categoryLabel } from '../../dictionaries/eventTranslations';
 import { useImageCarousel } from '../../hooks/useImageCarousel';
+import { isUpcoming } from '../../utils/events';
 import { handleImageError } from '../../utils/image';
 import { CalendarIcon } from '../icons';
 import './EventCard.css';
@@ -56,6 +57,7 @@ const EventCard = ({ event }) => {
             <CalendarIcon className="event-date-icon" />
             <span>{event.date}</span>
           </div>
+          {isUpcoming(event) && <span className="event-upcoming-badge">{t('events.upcomingBadge')}</span>}
         </div>
 
         <h2 className="event-title">{event.title}</h2>

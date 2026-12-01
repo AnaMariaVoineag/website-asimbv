@@ -22,16 +22,35 @@ const LatestEvents = ({
   title,
   subtitle,
   showAllLink = true,
+  showUpcoming = true,
   id = 'evenimente-recente',
 }) => {
   const { t, lang } = useI18n();
-  const { events, status } = useLatestEvents(count);
+  const { events, upcoming, status } = useLatestEvents(count);
   // Texts default to the current language; pass a string (or '' to hide one) to override.
   const badgeText = badge ?? t('latest.badge');
   const titleText = title ?? t('latest.title');
   const subtitleText = subtitle ?? t('latest.subtitle');
 
   return (
+    <>
+    {/* Only rendered when there is at least one upcoming event: no empty title otherwise. */}
+    {showUpcoming && status === 'ready' && upcoming.length > 0 && (
+      <section className="past-events-section upcoming-events-section" id="evenimente-viitoare">
+        <div className="past-events-container">
+          <Reveal className="past-events-header">
+            <span className="past-events-badge">{t('latest.upcomingBadge')}</span>
+            <AnimatedTitle className="past-events-title" text={t('latest.upcomingTitle')} />
+            <p className="past-events-subtitle">{t('latest.upcomingSubtitle')}</p>
+          </Reveal>
+          <Reveal stagger className="latest-events-grid upcoming-events-grid">
+            {upcoming.map((event) => (
+              <LatestEventCard key={event.id} event={localizeEvent(event, lang)} />
+            ))}
+          </Reveal>
+        </div>
+      </section>
+    )}
     <section className="past-events-section" id={id}>
       <div className="past-events-container">
         {(badgeText || titleText || subtitleText) && (
@@ -64,6 +83,7 @@ const LatestEvents = ({
         )}
       </div>
     </section>
+    </>
   );
 };
 

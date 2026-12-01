@@ -45,6 +45,33 @@ export const groupByRole = (partners) => {
   return [...groups.entries()];
 };
 
+// Last day of an event: "31 octombrie 2026" -> 31 Oct, "21-24 mai 2026" -> 24 May,
+// "Septembrie 2026" -> 30 Sep (the whole month). Null when the date can't be read.
+export const parseRoDateEnd = (text) => {
+  if (!text) return null;
+  const match = text
+    .toLowerCase()
+    .match(/(?:(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s+)?([a-zăâîșț]+)\s+(\d{4})/);
+  if (!match) return null;
+  const month = MONTHS[match[3]];
+  if (month === undefined) return null;
+  const year = Number(match[4]);
+  const day = match[2] ?? match[1];
+  // Day 0 of the next month is the last day of this one.
+  return (day ? new Date(year, month, Number(day)) : new Date(year, month + 1, 0)).getTime();
+};
+
+// Upcoming = its last day is today or later. Events whose date can't be read count as past.
+export const isUpcoming = (event, now = new Date()) => {
+  const end = parseRoDateEnd(event?.date);
+  if (end === null) return false;
+  return end >= new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+};
+
+// Soonest first (for upcoming events).
+export const sortSoonestFirst = (events) =>
+  [...events].sort((a, b) => (parseRoDate(a.date) ?? 0) - (parseRoDate(b.date) ?? 0) || a.id - b.id);
+
 // Newest first by event date; events whose date can't be read fall back to id order (newest id first).
 export const sortNewestFirst = (events) =>
   [...events].sort((a, b) => {

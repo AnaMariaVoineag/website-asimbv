@@ -56,6 +56,9 @@ const ro = {
     error: 'Nu am putut încărca evenimentele recente. Le poți vedea pe pagina de evenimente.',
     details: 'Vezi detalii',
     all: 'Vezi toate evenimentele',
+    upcomingBadge: 'În curând',
+    upcomingTitle: 'Următoarele evenimente',
+    upcomingSubtitle: 'Te așteptăm la următoarele activități ASIMBv. Înscrie-te din timp!',
   },
 
   features: {
@@ -104,6 +107,9 @@ const ro = {
     next: 'Înainte ›',
     signUp: 'Înscrie-te / Formular Înscriere',
     seeDetails: 'Vezi detalii eveniment',
+    upcomingBadge: 'În curând',
+    upcomingTitle: 'Următoarele evenimente',
+    pastTitle: 'Evenimente trecute',
     goToImage: 'Mergi la imaginea {number}',
   },
 

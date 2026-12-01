@@ -3,6 +3,7 @@ import { ROUTES } from '../../../constants/routes';
 import { useI18n } from '../../../context/I18nContext';
 import { categoryLabel } from '../../../dictionaries/eventTranslations';
 import { assetUrl } from '../../../utils/assetUrl';
+import { isUpcoming } from '../../../utils/events';
 import { FALLBACK_IMAGE } from '../../../utils/image';
 import Tilt from '../../Tilt/Tilt';
 import { ArrowRightIcon, CalendarIcon } from '../../icons';
@@ -26,6 +27,7 @@ const LatestEventCard = ({ event }) => {
           }}
         />
         <span className="latest-event-category">{categoryLabel(t, event.category)}</span>
+        {isUpcoming(event) && <span className="latest-event-upcoming">{t('latest.upcomingBadge')}</span>}
       </div>
 
       <div className="latest-event-body">

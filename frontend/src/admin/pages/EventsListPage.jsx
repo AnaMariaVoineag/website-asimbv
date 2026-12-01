@@ -7,7 +7,7 @@ import { useAdminResource } from '../useAdminResource';
 import { getBuiltInEnglish } from '../../dictionaries/eventTranslations';
 import { ROUTES } from '../../constants/routes';
 import { assetUrl } from '../../utils/assetUrl';
-import { parseRoDate } from '../../utils/events';
+import { isUpcoming, parseRoDate } from '../../utils/events';
 import NewsletterModal from '../components/NewsletterModal';
 import PageHeader from '../components/PageHeader';
 import StateBlock from '../components/StateBlock';
@@ -95,6 +95,7 @@ const EventsListPage = () => {
                       <div className="adm-muted">
                         {e.date}
                         {!dateKnown && <span className="adm-tag adm-tag-warn" title="Data nu poate fi ordonată cronologic">dată nerecunoscută</span>}
+                        {isUpcoming(e) && <span className="adm-tag adm-tag-ok" title="Apare în secțiunea „Următoarele evenimente” până trece data">viitor</span>}
                       </div>
                     </td>
                     <td>

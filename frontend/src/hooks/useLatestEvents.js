@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { EVENTS_REFRESH_INTERVAL_MS } from '../config';
 import { getEvents } from '../services/eventsService';
-import { sortNewestFirst } from '../utils/events';
+import { isUpcoming, sortNewestFirst, sortSoonestFirst } from '../utils/events';
 
 /**
- * The `count` most recent events from the database.
+ * The `count` most recent past events from the database, plus the upcoming ones (soonest first).
  * Fetches on mount, then again every minute and whenever the tab becomes visible,
  * so an event added to the database shows up without a code change or a manual reload.
  *
@@ -13,6 +13,7 @@ import { sortNewestFirst } from '../utils/events';
  */
 export const useLatestEvents = (count = 3) => {
   const [events, setEvents] = useState([]);
+  const [upcoming, setUpcoming] = useState([]);
   const [status, setStatus] = useState('loading');
   const hasData = useRef(false);
 
@@ -22,7 +23,8 @@ export const useLatestEvents = (count = 3) => {
     const load = () =>
       getEvents({ signal: controller.signal })
         .then((data) => {
-          setEvents(sortNewestFirst(data).slice(0, count));
+          setEvents(sortNewestFirst(data.filter((event) => !isUpcoming(event))).slice(0, count));
+          setUpcoming(sortSoonestFirst(data.filter((event) => isUpcoming(event))).slice(0, count));
           setStatus('ready');
           hasData.current = true;
         })
@@ -47,5 +49,5 @@ export const useLatestEvents = (count = 3) => {
     };
   }, [count]);
 
-  return { events, status };
+  return { events, upcoming, status };
 };

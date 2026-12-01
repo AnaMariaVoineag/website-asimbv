@@ -4,9 +4,11 @@ import { useEventFilters } from '../../hooks/useEventFilters';
 import { useEvents } from '../../hooks/useEvents';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useHtmlClass } from '../../hooks/useHtmlClass';
+import { isUpcoming, sortSoonestFirst } from '../../utils/events';
 import EventsFilters from '../../components/events/EventsFilters';
 import EventsList from '../../components/events/EventsList';
 import { EventsEmpty, EventsError, EventsLoading } from '../../components/events/EventsStatus';
+import { useMemo } from 'react';
 import './EventsPage.css';
 
 const ITEMS_PER_PAGE = 5;
@@ -15,12 +17,16 @@ const EventsPage = () => {
   const { t } = useI18n();
   useDocumentTitle(t('events.pageTitle'));
   const { events, status } = useEvents();
-  const filters = useEventFilters(events, ITEMS_PER_PAGE);
+  // Upcoming events get their own section at the top; the list, filters and pages cover past events.
+  const upcoming = useMemo(() => sortSoonestFirst(events.filter((event) => isUpcoming(event))), [events]);
+  const past = useMemo(() => events.filter((event) => !isUpcoming(event)), [events]);
+  const filters = useEventFilters(past, ITEMS_PER_PAGE);
   const isReady = status === 'ready';
+  const hasUpcoming = isReady && upcoming.length > 0;
   const hasCards = isReady && filters.filtered.length > 0;
   // Scroll snapping needs cards to snap to: without them the footer is the only snap point
   // and mandatory snapping would throw the page straight down to it.
-  useHtmlClass('events-scroll-snap-enabled', hasCards);
+  useHtmlClass('events-scroll-snap-enabled', hasCards || hasUpcoming);
 
   const handlePageChange = (page) => {
     filters.goToPage(page);
@@ -33,6 +39,16 @@ const EventsPage = () => {
         <h1 className="events-page-title">{t('events.title')}</h1>
         <p className="events-page-subtitle">{t('events.subtitle')}</p>
       </header>
+
+      {/* Nothing at all (not even the title) when no event is coming up. */}
+      {hasUpcoming && (
+        <section className="events-section upcoming-events-block" aria-labelledby="upcoming-events-title">
+          <h2 id="upcoming-events-title" className="events-section-title">{t('events.upcomingTitle')}</h2>
+          <EventsList events={upcoming} />
+        </section>
+      )}
+
+      {hasUpcoming && <h2 className="events-section-title">{t('events.pastTitle')}</h2>}
 
       <EventsFilters
         search={filters.search}

@@ -55,6 +55,9 @@ const en = {
     error: 'We couldn’t load the recent events. You can see them on the events page.',
     details: 'See details',
     all: 'See all events',
+    upcomingBadge: 'Coming soon',
+    upcomingTitle: 'Upcoming events',
+    upcomingSubtitle: 'Join us at the next ASIMBv activities. Sign up early!',
   },
 
   features: {
@@ -103,6 +106,9 @@ const en = {
     next: 'Next ›',
     signUp: 'Sign up / Registration form',
     seeDetails: 'See event details',
+    upcomingBadge: 'Coming soon',
+    upcomingTitle: 'Upcoming events',
+    pastTitle: 'Past events',
     goToImage: 'Go to image {number}',
   },
 

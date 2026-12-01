@@ -292,3 +292,29 @@
     padding: 20px;
   }
 }
+
+/* Upcoming events (shown above the recent ones, only when there are any) */
+.upcoming-events-section {
+  background-color: var(--color-white);
+}
+
+.upcoming-events-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 380px));
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.latest-event-upcoming {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background-color: #15803d;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 5px 12px;
+  border-radius: 50px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}

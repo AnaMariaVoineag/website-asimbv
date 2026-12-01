@@ -189,6 +189,25 @@
 /* ============================================
    EVENT CARDS & BADGES
    ============================================ */
+.events-section {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 3rem;
+}
+
+.events-section-title {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 0 1.25rem;
+  color: var(--text-page-title);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
 .events-list {
   width: 100%;
   max-width: 1200px;
