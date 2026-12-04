@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeftIcon } from '../../components/icons';
-import { ROUTES } from '../../constants/routes';
 import { useI18n } from '../../context/I18nContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useEvent, useEventPartners } from '../../hooks/useEvent';
+import { eventsReturnLink } from '../../utils/eventsReturn';
 import EventGallery from '../../components/event-details/EventGallery';
 import EventInfo from '../../components/event-details/EventInfo';
 import EventMessageCard from '../../components/event-details/EventMessageCard';
@@ -48,7 +48,7 @@ const EventDetails = () => {
   return (
     <div className="event-details-page">
       <div className="event-details-nav">
-        <Link to={ROUTES.events} className="event-back-link">
+        <Link {...eventsReturnLink(event.id)} className="event-back-link">
           <ArrowLeftIcon strokeWidth={2.5} />
           <span>{t('eventDetails.backLink')}</span>
         </Link>

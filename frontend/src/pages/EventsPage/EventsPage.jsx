@@ -8,7 +8,9 @@ import { isUpcoming, sortSoonestFirst } from '../../utils/events';
 import EventsFilters from '../../components/events/EventsFilters';
 import EventsList from '../../components/events/EventsList';
 import { EventsEmpty, EventsError, EventsLoading } from '../../components/events/EventsStatus';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import { forgetOpenedEvent, peekOpenedEventId } from '../../utils/eventsReturn';
 import './EventsPage.css';
 
 const ITEMS_PER_PAGE = 5;
@@ -27,6 +29,26 @@ const EventsPage = () => {
   // Scroll snapping needs cards to snap to: without them the footer is the only snap point
   // and mandatory snapping would throw the page straight down to it.
   useHtmlClass('events-scroll-snap-enabled', hasCards || hasUpcoming);
+
+  // Coming back from an event's details (browser Back or the in-page back links): scroll to the card that
+  // was opened. A fresh visit (navbar link, etc.) just forgets it.
+  const navigationType = useNavigationType();
+  const { state: locationState } = useLocation();
+  useEffect(() => {
+    if (!isReady) return undefined;
+    const openedId = peekOpenedEventId();
+    if (!openedId) return undefined;
+    if (navigationType !== 'POP' && !locationState?.restoreScroll) {
+      forgetOpenedEvent();
+      return undefined;
+    }
+    // After the layout effects, so ScrollToTop's jump to the top has already happened.
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`event-card-${openedId}`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      forgetOpenedEvent();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isReady, navigationType, locationState]);
 
   const handlePageChange = (page) => {
     filters.goToPage(page);

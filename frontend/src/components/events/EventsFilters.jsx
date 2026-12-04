@@ -1,8 +1,6 @@
 import { SearchIcon } from '../icons';
 import { useI18n } from '../../context/I18nContext';
-import { ALL_CATEGORIES } from '../../hooks/useEventFilters';
-
-const CATEGORIES = [ALL_CATEGORIES, 'Workshop', 'Social', 'Competition'];
+import { ALL_CATEGORIES, EVENT_CATEGORIES as CATEGORIES } from '../../hooks/useEventFilters';
 
 const EventsFilters = ({ search, onSearchChange, category, onCategoryChange, resultCount }) => {
   const { t } = useI18n();

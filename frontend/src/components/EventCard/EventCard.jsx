@@ -4,6 +4,7 @@ import { useI18n } from '../../context/I18nContext';
 import { categoryLabel } from '../../dictionaries/eventTranslations';
 import { useImageCarousel } from '../../hooks/useImageCarousel';
 import { isUpcoming } from '../../utils/events';
+import { rememberOpenedEvent } from '../../utils/eventsReturn';
 import { handleImageError } from '../../utils/image';
 import { CalendarIcon } from '../icons';
 import './EventCard.css';
@@ -19,7 +20,7 @@ const EventCard = ({ event }) => {
   const category = event.category || 'Social';
 
   return (
-    <div className={`event-card ${hasImages ? '' : 'no-image-card'}`}>
+    <div id={`event-card-${event.id}`} className={`event-card ${hasImages ? '' : 'no-image-card'}`}>
       {hasImages && (
         <div className="event-image-section">
           <img
@@ -70,7 +71,11 @@ const EventCard = ({ event }) => {
             </a>
           )}
 
-          <Link to={ROUTES.eventDetails(event.id)} className="event-details-link-btn">
+          <Link
+            to={ROUTES.eventDetails(event.id)}
+            className="event-details-link-btn"
+            onClick={() => rememberOpenedEvent(event.id)}
+          >
             <span>{t('events.seeDetails')}</span>
           </Link>
         </div>

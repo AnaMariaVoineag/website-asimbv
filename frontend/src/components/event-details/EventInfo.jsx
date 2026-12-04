@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CalendarIcon, ExternalLinkIcon } from '../icons';
-import { ROUTES } from '../../constants/routes';
+import { eventsReturnLink } from '../../utils/eventsReturn';
 import { useI18n } from '../../context/I18nContext';
 import { categoryLabel } from '../../dictionaries/eventTranslations';
 
@@ -36,7 +36,7 @@ const EventInfo = ({ event }) => {
           </a>
         )}
 
-        <Link to={ROUTES.events} className="event-secondary-back-btn">
+        <Link {...eventsReturnLink(event.id)} className="event-secondary-back-btn">
           {t('eventDetails.allEvents')}
         </Link>
       </div>
