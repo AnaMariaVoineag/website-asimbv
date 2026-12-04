@@ -96,6 +96,23 @@
   transition: opacity 0.3s ease;
 }
 
+/* Transparent layer over the photo: click opens the full-size viewer */
+.event-main-image-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.event-main-image-open:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: -3px;
+}
+
 /* Gallery Arrows */
 .gallery-nav-btn {
   position: absolute;

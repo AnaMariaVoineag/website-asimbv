@@ -124,6 +124,8 @@ const en = {
     imageAlt: '{title} - image {number}',
     prevImage: 'Previous image',
     nextImage: 'Next image',
+    openImage: 'Open photo full size',
+    closeImage: 'Close',
     placeholderAlt: 'ASIMBv emblem',
     placeholderLabel: 'Official ASIMBv Event',
     selectImage: 'Select image {number}',

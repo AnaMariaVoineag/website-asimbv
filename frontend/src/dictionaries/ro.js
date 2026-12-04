@@ -125,6 +125,8 @@ const ro = {
     imageAlt: '{title} - imagine {number}',
     prevImage: 'Imagine anterioară',
     nextImage: 'Imagine următoare',
+    openImage: 'Deschide poza în dimensiune mare',
+    closeImage: 'Închide',
     placeholderAlt: 'Emblema ASIMBv',
     placeholderLabel: 'Eveniment Oficial ASIMBv',
     selectImage: 'Selectează imaginea {number}',

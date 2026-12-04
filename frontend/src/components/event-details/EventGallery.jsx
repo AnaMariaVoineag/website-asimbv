@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ImageLightbox from './ImageLightbox';
 import { useI18n } from '../../context/I18nContext';
 import { assetUrl } from '../../utils/assetUrl';
 import { FALLBACK_IMAGE, handleImageError } from '../../utils/image';
@@ -6,6 +7,7 @@ import { FALLBACK_IMAGE, handleImageError } from '../../utils/image';
 const EventGallery = ({ event }) => {
   const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const images = event.images ?? [];
   const hasMultiple = images.length > 1;
 
@@ -21,6 +23,12 @@ const EventGallery = ({ event }) => {
             alt={t('eventDetails.imageAlt', { title: event.title, number: activeIndex + 1 })}
             className="event-main-image"
             onError={handleImageError}
+          />
+          <button
+            type="button"
+            className="event-main-image-open"
+            onClick={() => setLightboxOpen(true)}
+            aria-label={t('eventDetails.openImage')}
           />
 
           {hasMultiple && (
@@ -46,6 +54,16 @@ const EventGallery = ({ event }) => {
           />
           <span className="event-placeholder-label">{t('eventDetails.placeholderLabel')}</span>
         </div>
+      )}
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={images}
+          index={activeIndex}
+          title={event.title}
+          onIndexChange={setActiveIndex}
+          onClose={() => setLightboxOpen(false)}
+        />
       )}
 
       {hasMultiple && (
