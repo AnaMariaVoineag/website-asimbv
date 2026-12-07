@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import logoCircle from '../../../assets/logo_asimbv_circle.png';
+import logoCircle from '../../../assets/logo_asimbv_christmas.png';
 import bgImage from '../../../assets/Corp_P.jpg';
 import { ANNOUNCEMENTS } from '../../../constants/announcements';
 import { useI18n } from '../../../context/I18nContext';
