@@ -17,7 +17,7 @@
 		# ("[Report Only] Refused to ...") but blocks nothing. After a few days with no warnings on any page
 		# (home, /events, an event, /contact, /formular-230, /admin), rename the header to
 		# Content-Security-Policy to enforce it. formular230.ro is the third-party script of the tax page.
-		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://formular230.ro https://*.formular230.ro; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://formular230.ro https://*.formular230.ro; frame-src https://formular230.ro https://*.formular230.ro; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://formular230.ro https://*.formular230.ro; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://formular230.ro https://*.formular230.ro; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://formular230.ro https://*.formular230.ro; frame-src https://formular230.ro https://*.formular230.ro; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
 	}
 
