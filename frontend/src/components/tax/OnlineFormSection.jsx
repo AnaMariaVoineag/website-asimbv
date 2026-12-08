@@ -28,7 +28,7 @@ const OnlineFormSection = () => {
       <div className="f230-steps-inline">
         {steps.slice(0, 3).map((step, index) => (
           <Fragment key={index}>
-            {index > 0 && <div className="f230-step-sep">→</div>}
+            {index > 0 && <div className="f230-step-sep" aria-hidden="true"></div>}
             <div className="f230-step-inline">
               <span className="f230-step-num">{index + 1}</span>
               <span>{step}</span>

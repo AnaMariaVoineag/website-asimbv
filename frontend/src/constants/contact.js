@@ -8,6 +8,12 @@ export const SUBJECT_OPTIONS = [
   'Altele',
 ];
 
+// ?subiect=<key> on /contact preselects the subject, so links from the home page land on the right topic.
+export const SUBJECT_PRESETS = {
+  voluntariat: 'Înscriere & Voluntariat',
+  parteneriate: 'Parteneriate & Sponsorizări',
+};
+
 export const CONTACT_FIELDS = ['name', 'email', 'subject', 'message'];
 
 export const MESSAGE_MAX_LENGTH = 1000;

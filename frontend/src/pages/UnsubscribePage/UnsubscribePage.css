@@ -2,7 +2,7 @@
 
 .unsubscribe-page {
   font-family: var(--font-base);
-  padding: 8rem 1rem 4rem;
+  padding: calc(var(--nav-h) + clamp(48px, 10vh, 120px)) var(--gutter) var(--section-y);
   min-height: 100vh;
   background-color: var(--bg-page);
   display: flex;
@@ -15,19 +15,18 @@
   width: 100%;
   max-width: 520px;
   background: var(--bg-card);
-  border-radius: 24px;
-  box-shadow: 0 16px 45px var(--primary-a08);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  padding: 2.5rem 2rem;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  padding: var(--space-7) var(--space-6);
   box-sizing: border-box;
   text-align: center;
 }
 
 .unsubscribe-title {
   color: var(--text-page-title);
-  font-size: 1.8rem;
-  font-weight: 800;
-  line-height: 1.25;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
   margin: 0 0 0.75rem;
 }
 
@@ -38,29 +37,30 @@
 }
 
 .unsubscribe-error {
-  color: #b91c1c;
+  color: var(--danger);
   margin: -0.75rem 0 1.25rem;
 }
 
 .unsubscribe-btn,
 .unsubscribe-home-link {
-  display: inline-block;
-  background: var(--color-primary);
-  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  background: var(--brand-700);
+  color: #fff;
   border: none;
-  padding: 0.75rem 1.75rem;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--fw-semibold);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  transition: background-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
 .unsubscribe-btn:hover:not(:disabled),
 .unsubscribe-home-link:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px var(--primary-a25);
+  background: var(--brand-800);
 }
 
 .unsubscribe-btn:disabled {

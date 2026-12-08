@@ -1,23 +1,128 @@
+/* ==========================================================================
+   ASIMBV design tokens — the only place where raw colour / size values live.
+   Rules (see DESIGN.md): components use these tokens, never hex codes.
+   ========================================================================== */
 :root {
-  --font-base: 'Poppins', sans-serif;
+  /* ---- Typography ------------------------------------------------------ */
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  --color-primary: #003977;
-  --color-blue: #1A56DB;
-  --color-blue-dark: #1546b3;
-  --color-sky: #0284c7;
-  --color-success: #16a34a;
+  --fs-xs: 0.75rem;     /* mono labels, chips */
+  --fs-sm: 0.875rem;    /* captions, meta */
+  --fs-base: 1rem;      /* body */
+  --fs-md: 1.125rem;    /* lead paragraphs */
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);    /* card titles */
+  --fs-xl: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);    /* section titles */
+  --fs-2xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);   /* page titles */
+  --fs-display: clamp(3rem, 1.6rem + 6vw, 6.5rem);    /* hero */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.1;
+  --lh-snug: 1.3;
+  --lh-body: 1.65;
+
+  --tracking-tight: -0.025em;   /* headings */
+  --tracking-normal: 0;
+  --tracking-label: 0.08em;     /* mono uppercase labels */
+
+  /* ---- Colour: brand --------------------------------------------------- */
+  --brand-950: #081428;
+  --brand-900: #0b1d3a;
+  --brand-800: #002b5c;
+  --brand-700: #003977;   /* ASIMBV blue — primary */
+  --brand-600: #1d4f8f;
+  --brand-100: #e6edf6;
+  --brand-50: #f2f6fb;
+
+  /* One accent, used sparingly: small marks, never body text on white. */
+  --accent: var(--brand-700);
+  --accent-on-dark: #ffffff;
+  --accent-ink: #ffffff;
+
+  /* ---- Colour: neutrals ------------------------------------------------ */
+  --ink: #0f1b2d;         /* headings, strong text */
+  --ink-2: #3c4859;       /* body text */
+  --ink-3: #5f6979;       /* muted text, meta */
+  --ink-4: #98a1ae;       /* placeholders, disabled */
+  --line: #e3e7ec;        /* hairlines, borders */
+  --line-strong: #c9d0d9;
+  --paper: #f5f6f8;       /* alternate page background */
+  --surface: #ffffff;
+
+  /* ---- Colour: categories (flat, no gradients) ------------------------- */
+  --cat-workshop: #3d5a96;
+  --cat-social: #2c7a70;
+  --cat-competition: #b0532c;
+  --cat-general: #4b5565;
+
+  /* ---- Colour: status -------------------------------------------------- */
+  --success: #1f7a4d;
+  --success-bg: #ebf6f0;
+  --danger: #b42318;
+  --danger-bg: #fdf0ef;
+  --danger-line: #f3c5c1;
+
+  /* ---- Radius ---------------------------------------------------------- */
+  --r-sm: 6px;      /* buttons, inputs, chips */
+  --r-md: 12px;     /* cards, images */
+  --r-lg: 20px;     /* large panels */
+  --r-pill: 999px;  /* toggles only */
+
+  /* ---- Spacing (8px grid) ---------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --section-y: clamp(64px, 5rem + 3vw, 128px);
+  --gutter: clamp(20px, 4vw, 40px);
+  --container: 1200px;
+  --nav-h: 72px;
+
+  /* ---- Elevation ------------------------------------------------------- */
+  --shadow-sm: 0 1px 2px rgba(11, 29, 58, 0.06), 0 1px 1px rgba(11, 29, 58, 0.04);
+  --shadow-md: 0 18px 40px -20px rgba(11, 29, 58, 0.28);
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --dur-slow: 600ms;
+
+  /* ---- Focus ----------------------------------------------------------- */
+  --focus-ring: 0 0 0 3px rgba(0, 57, 119, 0.25);
+
+  /* ======================================================================
+     Legacy aliases — older component CSS and the admin dashboard still use
+     these names. They now point at the tokens above; do not add new ones.
+     ====================================================================== */
+  --font-base: var(--font-sans);
+
+  --color-primary: var(--brand-700);
+  --color-blue: var(--brand-700);
+  --color-blue-dark: var(--brand-800);
+  --color-sky: var(--brand-600);
+  --color-success: var(--success);
   --color-white: #ffffff;
 
-  --slate-50: #f8fafc;
-  --slate-100: #f1f5f9;
-  --slate-200: #e2e8f0;
-  --slate-300: #cbd5e1;
-  --slate-400: #94a3b8;
-  --slate-500: #64748b;
-  --slate-600: #475569;
-  --slate-700: #334155;
-  --slate-800: #1e293b;
-  --slate-900: #0f172a;
+  --slate-50: #f8f9fb;
+  --slate-100: #f1f3f6;
+  --slate-200: var(--line);
+  --slate-300: var(--line-strong);
+  --slate-400: var(--ink-4);
+  --slate-500: var(--ink-3);
+  --slate-600: #525d6d;
+  --slate-700: var(--ink-2);
+  --slate-800: #1f2a3a;
+  --slate-900: var(--ink);
 
   --primary-a08: rgba(0, 57, 119, 0.08);
   --primary-a10: rgba(0, 57, 119, 0.1);
@@ -25,18 +130,18 @@
   --primary-a25: rgba(0, 57, 119, 0.25);
   --primary-a35: rgba(0, 57, 119, 0.35);
 
-  --bg-page: #E0E6E5;
-  --bg-card: var(--color-white);
-  --bg-image-fallback: #A7A19E;
+  --bg-page: var(--paper);
+  --bg-card: var(--surface);
+  --bg-image-fallback: var(--brand-100);
 
-  --text-page-title: var(--color-primary);
-  --text-event-title: #543956;
-  --text-event-date: #5B6987;
-  --text-event-desc: #5D4A5E;
+  --text-page-title: var(--ink);
+  --text-event-title: var(--ink);
+  --text-event-date: var(--ink-3);
+  --text-event-desc: var(--ink-2);
 
-  --accent-primary: #73A5AA;
-  --accent-secondary: #69879B;
+  --accent-primary: var(--line-strong);
+  --accent-secondary: var(--line-strong);
 
-  --carousel-overlay: rgba(33, 42, 62, 0.9);
-  --timeline-dot-shadow: rgba(84, 57, 86, 0.25);
+  --carousel-overlay: rgba(8, 20, 40, 0.9);
+  --timeline-dot-shadow: var(--brand-100);
 }

@@ -81,7 +81,7 @@ const ContactForm = () => {
           ></textarea>
         </FormField>
 
-        <button type="submit" className="submit-btn" disabled={isSubmitting}>
+        <button type="submit" className="btn btn-primary submit-btn" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
               <span className="btn-spinner"></span>

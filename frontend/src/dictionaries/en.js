@@ -16,7 +16,8 @@ const en = {
   },
 
   home: {
-    pageTitle: 'ASIMBV | Main Page',
+    pageTitle: 'ASIMBV | Mathematics and Computer Science Students Association Brașov',
+    metaDescription: 'ASIMBV represents the students of the Faculty of Mathematics and Computer Science in Brașov (UniTBv): hackathons, workshops, volunteering and IT industry partnerships.',
   },
 
   announcement: {
@@ -30,16 +31,18 @@ const en = {
     scroll: 'Scroll down',
     title: 'ASIM BRAȘOV',
     subtitle: 'STUDENTS’ ASSOCIATION FOR COMPUTER SCIENCE AND MATHEMATICS BRAȘOV',
+    ctaEvents: 'See the events',
+    ctaJoin: 'Get involved',
   },
 
   about: {
-    badge: 'About Us',
-    title: 'A community of students passionate about Computer Science and Mathematics',
+    badge: 'About us',
+    title: 'The student community of Mathematics and Computer Science',
     p1: 'The **Students’ Association for Computer Science and Mathematics of Brașov (ASIMBV)** was born from the wish to create a united and dynamic community within the **Faculty of Mathematics and Computer Science** of **Transilvania University of Brașov**.',
-    p2: 'Our mission is to turn the university years into a complete experience: we connect students with leaders of the tech industry, develop innovative projects, support academic initiatives and organise activities that make a difference.',
+    p2: 'We run hackathons, workshops and social events, bring people from the tech industry into the faculty and support students’ academic initiatives.',
     highlights: [
       { title: 'UniTBv Community', description: 'We represent and support the students of the Faculty of Mathematics and Computer Science in Brașov.' },
-      { title: 'Hackathons & Workshops', description: 'We organise high-impact technical events, including the Transilvania CodeStorm@MI hackathon.' },
+      { title: 'Hackathons & Workshops', description: 'We organise technical events, including the Transilvania CodeStorm@MI hackathon.' },
       { title: 'Connection with the IT Industry', description: 'We bridge students and tech companies through partnerships and career opportunities.' },
       { title: 'Growth & Volunteering', description: 'We build practical skills in leadership, project organisation and teamwork.' },
     ],
@@ -61,23 +64,23 @@ const en = {
   },
 
   features: {
-    badge: 'Opportunities & Activities',
-    title: 'Discover the ASIMBV Community',
-    subtitle: 'Join a community passionate about technology, mathematics and impactful student projects.',
+    badge: 'Get involved',
+    title: 'How you can get involved',
+    subtitle: 'Come to our events, join the volunteer team or build something with us as a partner.',
     cards: {
       events: {
         title: 'Events & Workshops',
-        description: 'Take part in IT conferences, hackathons, interactive workshops and memorable student activities.',
+        description: 'Hackathons, technical workshops, conferences and social evenings, open to every student.',
         button: 'See the events',
       },
       volunteering: {
         title: 'Volunteering',
-        description: 'Be part of the ASIMBV team! Build your communication and organisation skills and make friends for life.',
+        description: 'Join the ASIMBV team: organise events, work on real projects and meet people from across the faculty.',
         button: 'Sign up',
       },
       partners: {
         title: 'Sponsorships & Partnerships',
-        description: 'We are always open to new collaborations! Contact us to talk about partnership opportunities, sponsorships or joint projects that bring value to the IT community of Brașov.',
+        description: 'We build events for FMI students together with companies and organisations. Write to us and we’ll agree on the format.',
         button: 'Become a partner',
       },
     },
@@ -85,11 +88,13 @@ const en = {
 
   events: {
     pageTitle: 'ASIMBV | Events',
-    title: 'Our Events',
+    metaDescription: 'All ASIMBV events: the Transilvania CodeStorm@MI hackathon, technical workshops, competitions and social evenings for FMI UniTBv students.',
+    eyebrow: 'Events',
+    title: 'Our events',
     subtitle: 'Explore all the activities, workshops, social projects and competitions of the ASIMBV community.',
     searchPlaceholder: 'Search by name or keyword...',
     clearSearch: 'Clear search',
-    allCategories: 'All Categories',
+    allCategories: 'All',
     categoryWorkshop: 'Workshop',
     categorySocial: 'Social',
     categoryCompetition: 'Competition',
@@ -153,8 +158,8 @@ const en = {
     events: 'Events',
     redirect: 'Redirect 3.5%',
     contact: 'Contact',
-    followUs: 'Follow Us',
-    socialText: 'Stay up to date with the latest news on our social media:',
+    followUs: 'Social media',
+    socialText: 'News, photos and announcements from our events.',
     newsletter: 'Newsletter',
     newsletterText: 'Subscribe to get news about workshops, volunteering opportunities and upcoming events.',
     namePlaceholder: 'Your name (optional)',
@@ -198,6 +203,7 @@ const en = {
 
   contact: {
     pageTitle: 'ASIMBV | Contact us',
+    metaDescription: 'Write to us about volunteering, partnerships, sponsorships or any question about ASIMBV, the FMI students association in Brașov.',
     // Keys are the Romanian values the backend accepts; only the label shown changes.
     subjects: {
       'Întrebare generală': 'General question',
@@ -207,11 +213,11 @@ const en = {
       'Feedback sau Sugestii': 'Feedback or Suggestions',
       'Altele': 'Other',
     },
-    badge: 'We’re here for you',
+    badge: 'Contact',
     title: 'Let’s get in touch!',
     subtitle: 'Have a question, a project proposal, or want to join the ASIMBV community? Send us a message or scan the QR codes to find us on social media.',
     formHeading: 'Send us a message',
-    formSubheading: 'Fill in the fields below and we’ll get back to you promptly.',
+    formSubheading: 'Fill in the fields below and we’ll reply by email.',
     nameLabel: 'Full Name',
     namePlaceholder: 'e.g. Andrei Popescu',
     emailLabel: 'Email Address',
@@ -235,11 +241,11 @@ const en = {
     success: 'Your message was sent successfully! The ASIMBV team will reply as soon as possible.',
     sendFailed: 'The message could not be sent. Please try again later.',
     networkError: 'Could not connect to the server, so the message was not sent. Please try again later.',
-    qrTitle: 'Quick Social Media Access',
-    qrSubtitle: 'Scan with your phone camera to follow us instantly!',
+    qrTitle: 'Social media',
+    qrSubtitle: 'Scan the code with your phone camera.',
     qrAlt: '{name} QR code',
     openPage: 'Open the official page',
-    infoTitle: 'Contact Information',
+    infoTitle: 'Contact details',
     officialEmail: 'Official Email',
     addressLabel: 'Office & Faculty',
     address: '50 Iuliu Maniu Street, Brașov',
@@ -248,17 +254,18 @@ const en = {
 
   tax: {
     pageTitle: 'ASIMBV | Redirect 3.5%',
-    badge: 'Support Education & Technology',
-    title: 'Redirect 3.5% of Your Income Tax',
+    metaDescription: 'Redirect 3.5% of your income tax to ASIMBV through Form 230. It takes a few minutes and costs you nothing.',
+    badge: 'Support ASIMBV',
+    title: 'Redirect 3.5% of your income tax',
     subtitle: 'Turn your income tax into opportunities for the students of the Faculty of Mathematics and Computer Science in Brașov. Upload Form 230 for automatic OCR processing and validation.',
     benefits: [
-      { title: '100% Free', text: 'The amount is already withheld by the state from your salary.' },
-      { title: 'Fast OCR Processing', text: 'Instant and secure data extraction.' },
-      { title: 'Direct Impact', text: 'Funds hackathons, workshops and scholarships.' },
+      { title: '100% free', text: 'The amount is already withheld by the state from your salary.' },
+      { title: 'Fast OCR processing', text: 'Instant and secure data extraction.' },
+      { title: 'Direct impact', text: 'Funds hackathons, workshops and scholarships.' },
     ],
     online: {
-      recommended: '✦ Recommended',
-      title: 'Fill in the Form Online',
+      recommended: 'Recommended',
+      title: 'Fill in the form online',
       description: 'Don’t have the printed form? Fill it in right here in a few minutes. The ASIMBV details are pre-filled automatically — you only sign digitally.',
       button: 'Fill in form 230 online',
       steps: ['Press the button above', 'Fill in your personal details', 'Send directly to ANAF'],

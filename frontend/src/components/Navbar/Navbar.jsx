@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import logoText from '../../assets/logo_asimbv.png';
+import logoText from '../../assets/logo_asimbv.webp';
 import { ROUTES } from '../../constants/routes';
 import { useI18n } from '../../context/I18nContext';
 import { useScrolled } from '../../hooks/useScrolled';
@@ -26,7 +26,7 @@ const Navbar = () => {
     <nav className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
       <div className="navbar-container">
         <Link to={ROUTES.home} className="navbar-logo-link" onClick={closeMenu}>
-          <img src={logoText} alt={t('nav.logoAlt')} className="navbar-logo-img" />
+          <img src={logoText} alt={t('nav.logoAlt')} className="navbar-logo-img" width="500" height="150" />
         </Link>
 
         <div className={`navbar-links ${menuOpen ? 'active' : ''}`}>

@@ -37,11 +37,15 @@ const LatestEvents = ({
     {/* Only rendered when there is at least one upcoming event: no empty title otherwise. */}
     {showUpcoming && status === 'ready' && upcoming.length > 0 && (
       <section className="past-events-section upcoming-events-section" id="evenimente-viitoare">
-        <div className="past-events-container">
-          <Reveal className="past-events-header">
-            <span className="past-events-badge">{t('latest.upcomingBadge')}</span>
-            <AnimatedTitle className="past-events-title" text={t('latest.upcomingTitle')} />
-            <p className="past-events-subtitle">{t('latest.upcomingSubtitle')}</p>
+        <div className="container">
+          <Reveal className="section-head">
+            <div>
+              <span className="eyebrow eyebrow-live"><span className="eyebrow-index" />{t('latest.upcomingBadge')}</span>
+              <AnimatedTitle className="section-head-title" text={t('latest.upcomingTitle')} />
+            </div>
+            <div className="section-head-aside">
+              <p className="section-head-lead">{t('latest.upcomingSubtitle')}</p>
+            </div>
           </Reveal>
           <Reveal stagger className="latest-events-grid upcoming-events-grid">
             {upcoming.map((event) => (
@@ -52,12 +56,22 @@ const LatestEvents = ({
       </section>
     )}
     <section className="past-events-section" id={id}>
-      <div className="past-events-container">
-        {(badgeText || titleText || subtitleText) && (
-          <Reveal className="past-events-header">
-            {badgeText && <span className="past-events-badge">{badgeText}</span>}
-            {titleText && <AnimatedTitle className="past-events-title" text={titleText} />}
-            {subtitleText && <p className="past-events-subtitle">{subtitleText}</p>}
+      <div className="container">
+        {(badgeText || titleText || subtitleText || showAllLink) && (
+          <Reveal className="section-head">
+            <div>
+              {badgeText && <span className="eyebrow"><span className="eyebrow-index" />{badgeText}</span>}
+              {titleText && <AnimatedTitle className="section-head-title" text={titleText} />}
+            </div>
+            <div className="section-head-aside">
+              {subtitleText && <p className="section-head-lead">{subtitleText}</p>}
+              {showAllLink && (
+                <Link to={ROUTES.events} className="link-arrow">
+                  <span>{t('latest.all')}</span>
+                  <ArrowRightIcon />
+                </Link>
+              )}
+            </div>
           </Reveal>
         )}
 
@@ -73,14 +87,6 @@ const LatestEvents = ({
           </Reveal>
         )}
 
-        {showAllLink && (
-          <Reveal from="zoom" className="past-events-cta-container">
-            <Link to={ROUTES.events} className="past-events-btn">
-              <span>{t('latest.all')}</span>
-              <ArrowRightIcon className="btn-cta-arrow" />
-            </Link>
-          </Reveal>
-        )}
       </div>
     </section>
     </>

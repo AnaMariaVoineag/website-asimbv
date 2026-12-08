@@ -15,7 +15,7 @@ const UnsubscribePage = () => {
   const token = searchParams.get('token')?.trim() ?? '';
   // idle | loading | done | invalid | error
   const [status, setStatus] = useState(token ? 'idle' : 'invalid');
-  useDocumentTitle(t('unsubscribe.pageTitle'));
+  useDocumentTitle(t('unsubscribe.pageTitle'), { noindex: true });
 
   const handleUnsubscribe = async () => {
     setStatus('loading');

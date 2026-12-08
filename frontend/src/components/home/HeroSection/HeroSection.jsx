@@ -1,10 +1,14 @@
 import { useRef } from 'react';
-import logoCircle from '../../../assets/logo_asimbv_christmas.png';
-import bgImage from '../../../assets/Corp_P.jpg';
+import { Link } from 'react-router-dom';
+import logoCircle from '../../../assets/logo_asimbv_christmas.webp';
+import bgImage from '../../../assets/Corp_P.webp';
+import bgImageMobile from '../../../assets/Corp_P-mobile.webp';
 import { ANNOUNCEMENTS } from '../../../constants/announcements';
+import { ROUTES } from '../../../constants/routes';
 import { useI18n } from '../../../context/I18nContext';
 import { useActiveAnnouncement } from '../../../hooks/useActiveAnnouncement';
 import { useScrollEffect } from '../../../hooks/useScrollEffect';
+import { ArrowRightIcon } from '../../icons';
 import './HeroSection.css';
 
 const HeroSection = () => {
@@ -23,14 +27,24 @@ const HeroSection = () => {
 
   return (
     <main ref={heroRef} className="hero-section">
-      <div className="hero-bg" style={{ backgroundImage: `url(${bgImage})` }}></div>
+      <div
+        className="hero-bg"
+        style={{ '--hero-img': `url(${bgImage})`, '--hero-img-mobile': `url(${bgImageMobile})` }}
+      ></div>
       <div className="hero-overlay"></div>
 
       <div className="hero-parallax">
         <div className="hero-content">
-          <img src={logoCircle} alt={t('common.logoAlt')} className="center-seal" />
+          <img src={logoCircle} alt={t('common.logoAlt')} className="center-seal" width="440" height="440" fetchpriority="high" />
           <h1 id="text" className="main-title">{t('hero.title')}</h1>
-          <h2 className="sub-title">{t('hero.subtitle')}</h2>
+          <p className="sub-title">{t('hero.subtitle')}</p>
+          <div className="hero-actions">
+            <Link to={ROUTES.events} className="btn btn-on-dark">
+              <span>{t('hero.ctaEvents')}</span>
+              <ArrowRightIcon />
+            </Link>
+            <a href="#implica-te" className="btn btn-ghost-dark">{t('hero.ctaJoin')}</a>
+          </div>
         </div>
       </div>
 

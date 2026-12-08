@@ -7,14 +7,14 @@ import './ContactPage.css';
 
 const ContactPage = () => {
   const { t } = useI18n();
-  useDocumentTitle(t('contact.pageTitle'));
+  useDocumentTitle(t('contact.pageTitle'), { description: t('contact.metaDescription') });
 
   return (
     <div className="contact-page-container">
-      <header className="contact-header">
-        <span className="contact-badge">{t('contact.badge')}</span>
-        <h1 className="contact-title">{t('contact.title')}</h1>
-        <p className="contact-subtitle">{t('contact.subtitle')}</p>
+      <header className="contact-header page-head">
+        <span className="eyebrow">{t('contact.badge')}</span>
+        <h1 className="contact-title page-head-title">{t('contact.title')}</h1>
+        <p className="contact-subtitle page-head-lead">{t('contact.subtitle')}</p>
       </header>
 
       <div className="contact-layout-grid">

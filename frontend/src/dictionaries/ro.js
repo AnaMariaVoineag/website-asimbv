@@ -17,7 +17,8 @@ const ro = {
   },
 
   home: {
-    pageTitle: 'ASIMBV | Pagina principală',
+    pageTitle: 'ASIMBV | Asociația Studenților la Informatică și Matematică Brașov',
+    metaDescription: 'ASIMBV reprezintă studenții Facultății de Matematică și Informatică din Brașov (UniTBv): hackathoane, workshop-uri, voluntariat și parteneriate cu industria IT.',
   },
 
   announcement: {
@@ -31,16 +32,18 @@ const ro = {
     scroll: 'Derulează în jos',
     title: 'ASIM BRAȘOV',
     subtitle: 'ASOCIAȚIA STUDENȚILOR LA INFORMATICĂ ȘI MATEMATICĂ BRAȘOV',
+    ctaEvents: 'Vezi evenimentele',
+    ctaJoin: 'Implică-te',
   },
 
   about: {
-    badge: 'Despre Noi',
-    title: 'Comunitatea studenților pasionați de Informatică și Matematică',
+    badge: 'Despre noi',
+    title: 'Comunitatea studenților de la Matematică și Informatică',
     p1: '**Asociația Studenților la Informatică și Matematică din Brașov (ASIMBV)** s-a născut din dorința de a crea o comunitate unită și dinamică în cadrul **Facultății de Matematică și Informatică** a **Universității Transilvania din Brașov**.',
-    p2: 'Misiunea noastră este de a transforma anii de facultate într-o experiență completă: conectăm studenții cu lideri din industria tehnologică, dezvoltăm proiecte inovatoare, sprijinim inițiativele academice și organizăm activități care fac diferența.',
+    p2: 'Organizăm hackathoane, workshop-uri și evenimente sociale, aducem în facultate oameni din industria tech și sprijinim inițiativele academice ale studenților.',
     highlights: [
       { title: 'Comunitate UniTBv', description: 'Reprezentăm și susținem studenții Facultății de Matematică și Informatică din Brașov.' },
-      { title: 'Hackathoane & Workshop-uri', description: 'Organizăm evenimente tehnice de impact, inclusiv hackathonul Transilvania CodeStorm@MI.' },
+      { title: 'Hackathoane & Workshop-uri', description: 'Organizăm evenimente tehnice, printre care hackathonul Transilvania CodeStorm@MI.' },
       { title: 'Conexiune cu Industria IT', description: 'Facilităm puntea dintre studenți și companiile tech prin parteneriate și oportunități de carieră.' },
       { title: 'Dezvoltare & Voluntariat', description: 'Dezvoltăm abilități practice de leadership, organizare de proiecte și lucru în echipă.' },
     ],
@@ -62,23 +65,23 @@ const ro = {
   },
 
   features: {
-    badge: 'Oportunități & Activități',
-    title: 'Descoperă Comunitatea ASIMBV',
-    subtitle: 'Alătură-te unei comunități pasionate de tehnologie, matematică și proiecte studențești de impact.',
+    badge: 'Implică-te',
+    title: 'Cum te poți implica',
+    subtitle: 'Vino la evenimente, intră în echipa de voluntari sau construiește ceva împreună cu noi ca partener.',
     cards: {
       events: {
         title: 'Evenimente & Workshop-uri',
-        description: 'Participă la conferințe IT, hackathoane, workshop-uri interactive și activități studențești memorabile.',
+        description: 'Hackathoane, workshop-uri tehnice, conferințe și seri sociale, deschise tuturor studenților.',
         button: 'Vezi evenimentele',
       },
       volunteering: {
         title: 'Voluntariat',
-        description: 'Fii parte din echipa ASIMBV! Dezvoltă-ți abilitățile de comunicare, organizare și leagă prietenii pe viață.',
+        description: 'Intră în echipa ASIMBV: organizezi evenimente, lucrezi pe proiecte reale și cunoști oameni din toată facultatea.',
         button: 'Înscrie-te',
       },
       partners: {
         title: 'Sponsorizări & Parteneriate',
-        description: 'Suntem mereu deschiși la colaborări noi! Contactează-ne pentru a discuta despre oportunități de parteneriat, sponsorizări sau proiecte comune care să aducă valoare comunității IT din Brașov.',
+        description: 'Construim evenimente pentru studenții FMI împreună cu companii și organizații. Scrie-ne și stabilim formatul.',
         button: 'Devino partener',
       },
     },
@@ -86,11 +89,13 @@ const ro = {
 
   events: {
     pageTitle: 'ASIMBV | Evenimente',
-    title: 'Evenimentele Noastre',
+    metaDescription: 'Toate evenimentele ASIMBV: hackathonul Transilvania CodeStorm@MI, workshop-uri tehnice, competiții și seri sociale pentru studenții FMI UniTBv.',
+    eyebrow: 'Evenimente',
+    title: 'Evenimentele noastre',
     subtitle: 'Explorează toate activitățile, workshop-urile, proiectele sociale și competițiile comunității ASIMBV.',
     searchPlaceholder: 'Caută după nume sau cuvânt cheie...',
     clearSearch: 'Șterge căutarea',
-    allCategories: 'Toate Categoriile',
+    allCategories: 'Toate',
     categoryWorkshop: 'Atelier',
     categorySocial: 'Social',
     categoryCompetition: 'Competiție',
@@ -150,13 +155,13 @@ const ro = {
   footer: {
     logoAlt: 'ASIMBV Logo',
     description: 'Asociația Studenților la Informatică și Matematică Brașov',
-    quickLinks: 'Quick Links',
+    quickLinks: 'Navigare',
     home: 'Acasă',
     events: 'Evenimente',
     redirect: 'Redirecționează 3.5%',
     contact: 'Contact',
-    followUs: 'Follow Us',
-    socialText: 'Fii la curent cu ultimele noutăți pe rețelele noastre sociale:',
+    followUs: 'Social media',
+    socialText: 'Noutăți, poze și anunțuri de la evenimente.',
     newsletter: 'Newsletter',
     newsletterText: 'Abonează-te pentru a primi vești despre workshop-uri, oportunități de voluntariat și evenimente viitoare.',
     namePlaceholder: 'Numele tău (opțional)',
@@ -167,7 +172,7 @@ const ro = {
     duplicate: 'Această adresă de email este deja abonată.',
     networkError: 'Nu s-a putut conecta la server. Încearcă mai târziu.',
     copyright: '© {year} ASIM Brașov. Toate drepturile rezervate.',
-    privacy: 'Privacy Policy',
+    privacy: 'Politica de confidențialitate',
   },
 
   notFound: {
@@ -200,6 +205,7 @@ const ro = {
 
   contact: {
     pageTitle: 'ASIMBV | Contactează-ne',
+    metaDescription: 'Scrie-ne pentru voluntariat, parteneriate, sponsorizări sau orice întrebare despre ASIMBV, asociația studenților FMI din Brașov.',
     subjects: {
       'Întrebare generală': 'Întrebare generală',
       'Înscriere & Voluntariat': 'Înscriere & Voluntariat',
@@ -208,11 +214,11 @@ const ro = {
       'Feedback sau Sugestii': 'Feedback sau Sugestii',
       'Altele': 'Altele',
     },
-    badge: 'Suntem aici pentru tine',
+    badge: 'Contact',
     title: 'Hai să luăm legătura!',
     subtitle: 'Ai o întrebare, o propunere de proiect sau vrei să te alături comunității ASIMBV? Trimite-ne un mesaj sau scanează codurile QR pentru a ne găsi pe rețelele sociale.',
     formHeading: 'Trimite-ne un mesaj',
-    formSubheading: 'Completează câmpurile de mai jos și îți vom răspunde prompt.',
+    formSubheading: 'Completează câmpurile de mai jos și îți răspundem pe email.',
     nameLabel: 'Nume și Prenume',
     namePlaceholder: 'ex: Andrei Popescu',
     emailLabel: 'Adresă de Email',
@@ -236,11 +242,11 @@ const ro = {
     success: 'Mesajul tău a fost trimis cu succes! Echipa ASIMBV îți va răspunde în cel mai scurt timp.',
     sendFailed: 'Mesajul nu a putut fi trimis. Încearcă din nou mai târziu.',
     networkError: 'Nu s-a putut conecta la server, iar mesajul nu a fost trimis. Încearcă din nou mai târziu.',
-    qrTitle: 'Acces Rapid Social Media',
-    qrSubtitle: 'Scanează cu camera telefonului pentru a ne urmări instant!',
+    qrTitle: 'Social media',
+    qrSubtitle: 'Scanează codul cu camera telefonului.',
     qrAlt: 'Cod QR {name}',
     openPage: 'Deschide pagina oficială',
-    infoTitle: 'Informații de Contact',
+    infoTitle: 'Date de contact',
     officialEmail: 'Email Oficial',
     addressLabel: 'Sediu & Facultate',
     address: 'Strada Iuliu Maniu 50, Brașov',
@@ -249,17 +255,18 @@ const ro = {
 
   tax: {
     pageTitle: 'ASIMBV | Redirecționează 3.5%',
-    badge: 'Susține Educația & Tehnologia',
-    title: 'Redirecționează 3.5% din Impozit',
+    metaDescription: 'Redirecționează 3,5% din impozitul pe venit către ASIMBV prin Formularul 230. Durează câteva minute și nu te costă nimic.',
+    badge: 'Susține ASIMBV',
+    title: 'Redirecționează 3.5% din impozit',
     subtitle: 'Transformă impozitul tău pe venit în oportunități pentru studenții Facultății de Matematică și Informatică Brașov. Încarcă Formularul 230 pentru procesare și validare automată OCR.',
     benefits: [
-      { title: '100% Gratuit', text: 'Suma este deja reținută de stat din salariu.' },
-      { title: 'Procesare Rapidă OCR', text: 'Extragere instantanee și sigură a datelor.' },
-      { title: 'Impact Direct', text: 'Finanțează hackathoane, workshop-uri și burse.' },
+      { title: '100% gratuit', text: 'Suma este deja reținută de stat din salariu.' },
+      { title: 'Procesare rapidă OCR', text: 'Extragere instantanee și sigură a datelor.' },
+      { title: 'Impact direct', text: 'Finanțează hackathoane, workshop-uri și burse.' },
     ],
     online: {
-      recommended: '✦ Recomandat',
-      title: 'Completează Formularul Online',
+      recommended: 'Recomandat',
+      title: 'Completează formularul online',
       description: 'Nu ai formularul tipărit? Completează-l direct aici în câteva minute. Datele ASIMBV sunt precompletate automat — tu doar semnezi digital.',
       button: 'Completează formularul 230 online',
       steps: ['Apasă butonul de mai sus', 'Completează datele personale', 'Trimite direct la ANAF'],

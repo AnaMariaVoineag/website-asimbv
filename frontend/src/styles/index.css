@@ -11,7 +11,7 @@
 }
 
 html {
-  scroll-padding-top: 80px;
+  scroll-padding-top: calc(var(--nav-h) + 8px);
 }
 
 body, html, #root {
@@ -19,14 +19,50 @@ body, html, #root {
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  font-family: var(--font-base);
+  font-family: var(--font-sans);
+}
+
+body {
+  color: var(--ink-2);
+  background: var(--surface);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--brand-700);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-700);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
 }
 
 /* Decorative labels (badges, chips, counters, small captions): plain arrow cursor instead of the text
    cursor, and not selectable, since there is nothing to type or copy there. :where() keeps the
    specificity at zero, so any clickable element that sets cursor: pointer keeps its hand cursor. */
 :where(
-  .about-badge, .about-visual-tag, .contact-badge, .features-badge, .past-events-badge, .tax-badge,
+  .eyebrow, .about-badge, .about-visual-tag, .contact-badge, .features-badge, .past-events-badge, .tax-badge,
   .hero-announcement-badge, .event-category-badge, .event-inline-badge, .event-upcoming-badge,
   .latest-event-category, .latest-event-upcoming, .milestone-date, .event-date, .event-date-chip,
   .gallery-counter-badge, .lightbox-counter, .results-counter, .section-label, .info-label,
@@ -36,4 +72,253 @@ body, html, #root {
   cursor: default;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* ==========================================================================
+   Shared primitives
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+/* Section label: "01 / Despre noi" in mono. Replaces the pill badges. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: var(--space-4);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Numbers are automatic: every .eyebrow-index inside a .numbered-sections container counts up in DOM order,
+   so a conditional section (e.g. upcoming events) shifts the following numbers by itself. */
+.numbered-sections {
+  counter-reset: section;
+}
+
+.eyebrow-index {
+  color: var(--brand-700);
+  counter-increment: section;
+}
+
+.eyebrow-index::before {
+  content: counter(section, decimal-leading-zero);
+}
+
+.eyebrow.on-dark {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.eyebrow.on-dark .eyebrow-index {
+  color: var(--accent-on-dark);
+}
+
+/* Section header: title on the left, optional lead + action on the right. */
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-5) var(--space-8);
+  margin-bottom: var(--space-7);
+}
+
+.section-head-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+  max-width: 18ch;
+}
+
+.section-head-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.section-head-lead {
+  font-size: var(--fs-md);
+  color: var(--ink-3);
+  max-width: 46ch;
+}
+
+@media (max-width: 860px) {
+  .section-head {
+    grid-template-columns: 1fr;
+    margin-bottom: var(--space-6);
+  }
+}
+
+/* Buttons: primary, secondary, on-dark, link. One radius, one height. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--dur) var(--ease);
+}
+
+.btn:hover svg {
+  transform: translateX(3px);
+}
+
+.btn-primary {
+  background: var(--brand-700);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-800);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.btn-secondary:hover {
+  border-color: var(--ink);
+}
+
+.btn-on-dark {
+  background: #fff;
+  color: var(--brand-800);
+}
+
+.btn-on-dark:hover {
+  background: var(--brand-100);
+}
+
+.btn-ghost-dark {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.btn-ghost-dark:hover {
+  border-color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Text link with an arrow. */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand-700);
+  font-weight: var(--fw-semibold);
+  font-size: 0.95rem;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.link-arrow svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur) var(--ease);
+}
+
+.link-arrow:hover {
+  border-bottom-color: currentColor;
+}
+
+.link-arrow:hover svg {
+  transform: translateX(3px);
+}
+
+/* Category chip: flat colour, mono label. */
+.event-category-badge,
+.latest-event-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1;
+  color: #fff;
+  background: var(--cat-general);
+}
+
+.badge-workshop { background: var(--cat-workshop); }
+.badge-social { background: var(--cat-social); }
+.badge-competition { background: var(--cat-competition); }
+.badge-general { background: var(--cat-general); }
+
+/* Mono metadata (dates, counters). */
+.meta-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Interior pages share one header layout. */
+.page-shell {
+  min-height: 100vh;
+  padding: calc(var(--nav-h) + clamp(40px, 6vw, 80px)) var(--gutter) var(--section-y);
+  background: var(--paper);
+}
+
+.page-head {
+  max-width: var(--container);
+  margin: 0 auto var(--space-7);
+}
+
+.page-head-title {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-tight);
+  max-width: 20ch;
+  margin-bottom: var(--space-4);
+}
+
+.page-head-lead {
+  font-size: var(--fs-md);
+  color: var(--ink-3);
+  max-width: 60ch;
 }

@@ -54,7 +54,6 @@ const NewsletterForm = () => {
       </div>
       {status && (
         <p className={`newsletter-status-msg newsletter-status-${status.type}`}>
-          {status.type === 'duplicate' ? '📬 ' : '⚠️ '}
           {status.text}
         </p>
       )}

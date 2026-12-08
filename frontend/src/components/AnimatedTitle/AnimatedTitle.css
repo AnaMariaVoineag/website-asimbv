@@ -10,8 +10,8 @@
 .animated-title-inner {
   display: inline-block;
   transform: translateY(110%);
-  transition: transform 0.85s cubic-bezier(0.22, 0.8, 0.28, 1);
-  transition-delay: calc(var(--word-index, 0) * 70ms);
+  transition: transform var(--dur-slow) var(--ease);
+  transition-delay: calc(var(--word-index, 0) * 45ms);
 }
 
 .animated-title.is-visible .animated-title-inner {

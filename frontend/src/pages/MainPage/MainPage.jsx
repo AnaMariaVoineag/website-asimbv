@@ -8,10 +8,10 @@ import './MainPage.css';
 
 const MainPage = () => {
   const { t } = useI18n();
-  useDocumentTitle(t('home.pageTitle'));
+  useDocumentTitle(t('home.pageTitle'), { description: t('home.metaDescription') });
 
   return (
-    <div className="main-page">
+    <div className="main-page numbered-sections">
       <HeroSection />
       <AboutSection />
       <LatestEvents />

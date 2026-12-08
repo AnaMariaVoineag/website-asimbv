@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logoText from '../../assets/logo_asimbv.png';
+import logoText from '../../assets/logo_asimbv.webp';
 import { ROUTES } from '../../constants/routes';
 import { useI18n } from '../../context/I18nContext';
 import FooterSocialLinks from './FooterSocialLinks';
@@ -22,13 +22,13 @@ const Footer = () => {
         <div className="footer-columns">
           <div className="footer-col footer-col-brand">
             <Link to={ROUTES.home} className="footer-logo-link">
-              <img src={logoText} alt={t('footer.logoAlt')} className="footer-logo" />
+              <img src={logoText} alt={t('footer.logoAlt')} className="footer-logo" width="500" height="150" loading="lazy" />
             </Link>
             <p className="footer-description">{t('footer.description')}</p>
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-col-title">{t('footer.quickLinks')}</h4>
+            <h2 className="footer-col-title">{t('footer.quickLinks')}</h2>
             <ul className="footer-links">
               {QUICK_LINKS.map(({ to, labelKey }) => (
                 <li key={to}><Link to={to}>{t(labelKey)}</Link></li>
@@ -37,13 +37,13 @@ const Footer = () => {
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-col-title">{t('footer.followUs')}</h4>
+            <h2 className="footer-col-title">{t('footer.followUs')}</h2>
             <p className="footer-social-desc">{t('footer.socialText')}</p>
             <FooterSocialLinks />
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-col-title">{t('footer.newsletter')}</h4>
+            <h2 className="footer-col-title">{t('footer.newsletter')}</h2>
             <p className="footer-newsletter-text">{t('footer.newsletterText')}</p>
             <NewsletterForm />
           </div>

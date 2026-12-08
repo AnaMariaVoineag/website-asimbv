@@ -4,6 +4,12 @@ import { useLocation } from 'react-router-dom';
 const ScrollToTop = () => {
   const { pathname, hash } = useLocation();
 
+  // On refresh the browser would put the page back where it was scrolled, often a bit below the top of the
+  // hero. This component already jumps to the top on every navigation, so restoration is switched off.
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  }, []);
+
   useLayoutEffect(() => {
     if (hash) {
       const id = hash.replace('#', '');

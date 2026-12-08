@@ -12,7 +12,7 @@ import '../UnsubscribePage/UnsubscribePage.css';
 
 const FeedbackRedirectPage = () => {
   const { t } = useI18n();
-  useDocumentTitle(t('feedback.pageTitle'));
+  useDocumentTitle(t('feedback.pageTitle'), { noindex: true });
   const { announcement, status } = useActiveAnnouncement();
   const evaluationUrl = announcement?.id === ANNOUNCEMENTS.teacherEvaluation ? announcement.url : null;
 

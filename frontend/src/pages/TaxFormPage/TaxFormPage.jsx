@@ -12,7 +12,7 @@ import './TaxFormPage.css';
 
 const TaxFormPage = () => {
   const { t } = useI18n();
-  useDocumentTitle(t('tax.pageTitle'));
+  useDocumentTitle(t('tax.pageTitle'), { description: t('tax.metaDescription') });
   useFormular230Script();
   const upload = useTaxFormUpload();
 

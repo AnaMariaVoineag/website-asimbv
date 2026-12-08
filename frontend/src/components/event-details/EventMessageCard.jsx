@@ -10,8 +10,8 @@ const EventMessageCard = ({ titleKey, textKey }) => {
     <div className="event-details-card event-message-card">
       <h2>{t(titleKey)}</h2>
       <p>{t(textKey)}</p>
-      <Link to={ROUTES.events} className="event-back-btn">
-        {t('eventDetails.backToAll')}
+      <Link to={ROUTES.events} className="btn btn-primary event-back-btn">
+        {t('eventDetails.backLink')}
       </Link>
     </div>
   );

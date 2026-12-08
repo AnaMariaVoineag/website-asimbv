@@ -1,53 +1,46 @@
-/* ============================================
-   PAGINATION
-   ============================================ */
 .pagination-container {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  margin-top: 3.5rem;
-  margin-bottom: 2rem;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-5);
 }
 
 .pagination-numbers {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-1);
 }
 
 .pagination-btn {
-  font-family: var(--font-base);
-  font-weight: 600;
-  border: 1px solid var(--slate-300);
-  background-color: var(--color-white);
-  color: var(--slate-700);
-  border-radius: 10px;
-  padding: 8px 16px;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background-color: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
 .pagination-btn:hover:not(:disabled) {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background-color: var(--slate-50);
-  transform: translateY(-1px);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .pagination-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
-  border-color: var(--slate-200);
 }
 
 .pagination-num-btn.active {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  border-color: var(--color-primary);
-  box-shadow: 0 4px 12px var(--primary-a25);
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
 }

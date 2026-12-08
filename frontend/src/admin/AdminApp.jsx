@@ -30,7 +30,7 @@ const AdminApp = () => {
   const [session, setSession] = useState(readSession);
 
   useNoIndex();
-  useDocumentTitle('Administrare · ASIMBv');
+  useDocumentTitle('Administrare · ASIMBv', { noindex: true });
 
   const logout = useCallback(() => {
     forgetSession();

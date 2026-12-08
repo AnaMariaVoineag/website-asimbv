@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { CONTACT_FIELDS } from '../constants/contact';
+import { useSearchParams } from 'react-router-dom';
+import { CONTACT_FIELDS, SUBJECT_PRESETS } from '../constants/contact';
 import { useI18n } from '../context/I18nContext';
 import { sendContactMessage } from '../services/contactService';
 import { validateContact } from '../utils/contactValidation';
@@ -13,7 +14,11 @@ const allTouched = (value) => Object.fromEntries(CONTACT_FIELDS.map((field) => [
  */
 export const useContactForm = () => {
   const { t, lang } = useI18n();
-  const [values, setValues] = useState(emptyValues);
+  const [searchParams] = useSearchParams();
+  const [values, setValues] = useState(() => ({
+    ...emptyValues(),
+    subject: SUBJECT_PRESETS[searchParams.get('subiect')] ?? '',
+  }));
   const [touched, setTouched] = useState(() => allTouched(false));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);

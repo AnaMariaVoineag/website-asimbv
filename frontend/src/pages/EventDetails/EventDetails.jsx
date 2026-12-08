@@ -16,7 +16,10 @@ const EventDetails = () => {
   const { event, status } = useEvent(id);
   const partners = useEventPartners(id);
   // The event name once it has loaded, so tabs and history entries are easy to tell apart.
-  useDocumentTitle(event ? `ASIMBV | ${event.title}` : t('eventDetails.pageTitle'));
+  useDocumentTitle(event ? `ASIMBV | ${event.title}` : t('eventDetails.pageTitle'), {
+    description: event?.description,
+    noindex: status === 'not-found',
+  });
 
   if (status === 'loading') {
     return (

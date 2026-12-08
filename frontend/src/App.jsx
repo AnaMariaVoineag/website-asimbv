@@ -6,13 +6,16 @@ import PartnersBar, { PARTNERS_ANCHOR } from './components/PartnersBar/PartnersB
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
 import { EVENT_DETAILS_PATTERN, ROUTES } from './constants/routes';
 import MainPage from './pages/MainPage/MainPage';
-import EventsPage from './pages/EventsPage/EventsPage';
-import EventDetails from './pages/EventDetails/EventDetails';
-import ContactPage from './pages/ContactPage/ContactPage';
-import TaxFormPage from './pages/TaxFormPage/TaxFormPage';
-import UnsubscribePage from './pages/UnsubscribePage/UnsubscribePage';
-import FeedbackRedirectPage from './pages/FeedbackRedirectPage/FeedbackRedirectPage';
-import NotFoundPage from './pages/NotFoundPage/NotFoundPage';
+
+// The home page ships in the main bundle (most visits start there). Every other page is its own chunk,
+// downloaded when it is opened, so the first load parses less JavaScript and CSS.
+const EventsPage = lazy(() => import('./pages/EventsPage/EventsPage'));
+const EventDetails = lazy(() => import('./pages/EventDetails/EventDetails'));
+const ContactPage = lazy(() => import('./pages/ContactPage/ContactPage'));
+const TaxFormPage = lazy(() => import('./pages/TaxFormPage/TaxFormPage'));
+const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage/UnsubscribePage'));
+const FeedbackRedirectPage = lazy(() => import('./pages/FeedbackRedirectPage/FeedbackRedirectPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
 
 // Loaded only when /admin is opened, so visitors of the public site never download it.
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -37,6 +40,8 @@ const PublicSite = () => (
   <>
     <ScrollToTop />
     <Navbar />
+    {/* min-height keeps the footer below the fold while a page chunk loads, so nothing jumps. */}
+    <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
     <Routes>
       <Route path={ROUTES.home} element={<MainPage />} />
       <Route path={ROUTES.events} element={<EventsPage />} />
@@ -52,6 +57,7 @@ const PublicSite = () => (
       <Route path={ROUTES.feedback} element={<FeedbackRedirectPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </Suspense>
     <PartnersBar />
     <Footer />
   </>

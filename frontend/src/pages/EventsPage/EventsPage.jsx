@@ -17,7 +17,7 @@ const ITEMS_PER_PAGE = 5;
 
 const EventsPage = () => {
   const { t } = useI18n();
-  useDocumentTitle(t('events.pageTitle'));
+  useDocumentTitle(t('events.pageTitle'), { description: t('events.metaDescription') });
   const { events, status } = useEvents();
   // Upcoming events get their own section at the top; the list, filters and pages cover past events.
   const upcoming = useMemo(() => sortSoonestFirst(events.filter((event) => isUpcoming(event))), [events]);
@@ -58,9 +58,10 @@ const EventsPage = () => {
 
   return (
     <div className="events-page-container">
-      <header className="events-header">
-        <h1 className="events-page-title">{t('events.title')}</h1>
-        <p className="events-page-subtitle">{t('events.subtitle')}</p>
+      <header className="events-header page-head">
+        <span className="eyebrow">{t('events.eyebrow')}</span>
+        <h1 className="events-page-title page-head-title">{t('events.title')}</h1>
+        <p className="events-page-subtitle page-head-lead">{t('events.subtitle')}</p>
       </header>
 
       {/* Nothing at all (not even the title) when no event is coming up. */}

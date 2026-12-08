@@ -8,7 +8,7 @@ export const SOCIAL_LINKS = [
     name: 'Instagram',
     handle: '@asim.brasov',
     url: 'https://www.instagram.com/asim.brasov/',
-    color: '#E1306C',
+    color: '#C13584',
     Icon: InstagramIcon,
   },
   {

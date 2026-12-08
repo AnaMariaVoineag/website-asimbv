@@ -6,7 +6,7 @@ import { useImageCarousel } from '../../hooks/useImageCarousel';
 import { isUpcoming } from '../../utils/events';
 import { rememberOpenedEvent } from '../../utils/eventsReturn';
 import { handleImageError } from '../../utils/image';
-import { CalendarIcon } from '../icons';
+import { ArrowRightIcon } from '../icons';
 import './EventCard.css';
 
 const MAX_IMAGES = 3;
@@ -55,7 +55,6 @@ const EventCard = ({ event }) => {
       <div className="event-text-section">
         <div className="event-meta-header">
           <div className="event-date">
-            <CalendarIcon className="event-date-icon" />
             <span>{event.date}</span>
           </div>
           {isUpcoming(event) && <span className="event-upcoming-badge">{t('events.upcomingBadge')}</span>}
@@ -66,17 +65,18 @@ const EventCard = ({ event }) => {
 
         <div className="event-action-wrapper">
           {event.formUrl && (
-            <a href={event.formUrl} target="_blank" rel="noopener noreferrer" className="event-form-link-btn">
+            <a href={event.formUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary event-form-link-btn">
               <span>{t('events.signUp')}</span>
             </a>
           )}
 
           <Link
             to={ROUTES.eventDetails(event.id)}
-            className="event-details-link-btn"
+            className={`btn ${event.formUrl ? 'btn-secondary' : 'btn-primary'} event-details-link-btn`}
             onClick={() => rememberOpenedEvent(event.id)}
           >
             <span>{t('events.seeDetails')}</span>
+            <ArrowRightIcon />
           </Link>
         </div>
       </div>

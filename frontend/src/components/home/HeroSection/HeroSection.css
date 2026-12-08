@@ -5,15 +5,19 @@
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
-    padding-top: 75px;
-    box-sizing: border-box;
+    min-height: 100svh;
+    padding-top: var(--nav-h);
     overflow: hidden;
+    background: var(--brand-950);
 }
 
 /* Background image on its own layer so it can drift slower than the page (parallax). */
 .hero-bg {
     position: absolute;
-    inset: -20% 0 -5% 0;
+    /* Viewport units, not %: the hero grows when the announcement loads, and a %-based top would move
+       the image (a layout shift). */
+    inset: -20vh 0 -5vh 0;
+    background-image: var(--hero-img);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -21,13 +25,27 @@
     will-change: transform;
 }
 
+@media (max-width: 768px) {
+    .hero-bg {
+        background-image: var(--hero-img-mobile);
+    }
+}
+
+/* Navy scrim instead of flat black: the building stays visible, the text stays readable. */
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+        linear-gradient(180deg, rgba(8, 20, 40, 0.62) 0%, rgba(8, 20, 40, 0.7) 45%, rgba(8, 20, 40, 0.94) 100%);
+}
+
 /* Text block that lifts and fades out while the page scrolls past the hero. */
 .hero-parallax {
     position: relative;
     z-index: 2;
-    /* Logo and titles stay centered in the first screen; the announcement sits below this block. */
     width: 100%;
-    min-height: calc(100vh - 75px);
+    min-height: calc(100svh - var(--nav-h));
     display: flex;
     justify-content: center;
     align-items: center;
@@ -36,43 +54,36 @@
     will-change: transform, opacity;
 }
 
-.hero-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.78);
-    z-index: 1;
-}
-
 .hero-content {
     position: relative;
     z-index: 2;
-    text-align: center;
-    color: var(--color-white);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0 20px;
+    text-align: center;
+    padding: var(--space-7) var(--gutter) var(--space-9);
+    color: #fff;
+    animation: hero-fade-in 0.9s var(--ease) both;
 }
 
 .center-seal {
-    width: 250px;
-    margin-bottom: 20px;
+    width: clamp(140px, 15vw, 200px);
+    height: auto;
+    margin-bottom: var(--space-6);
     object-fit: contain;
-    /* Transparent logo with only a soft blue glow. */
-    filter: drop-shadow(0 14px 32px rgba(26, 86, 219, 0.55));
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
 }
 
+/* The title keeps the original wordmark: Poppins 800 with the typing effect. */
 .main-title {
-    font-size: clamp(1.5rem, 10vw, 5rem);
+    margin: 0;
+    color: #fff;
+    font-family: 'Poppins', var(--font-sans);
+    font-size: clamp(1.6rem, 10.25vw, 5.375rem);
     font-weight: 800;
-    margin: 0 0 10px 0;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    line-height: 1.15;
     letter-spacing: 0.04em;
-    text-align: center;
-    color: white;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 #text {
@@ -89,40 +100,47 @@
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    #text {
+        animation: none;
+    }
+}
+
 .sub-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: 4px;
-    margin: 0;
+    max-width: 52ch;
+    margin: var(--space-5) 0 0;
+    font-family: var(--font-mono);
+    font-size: clamp(0.74rem, 0.65rem + 0.33vw, 0.925rem);
+    font-weight: var(--fw-regular);
+    letter-spacing: 0.14em;
+    line-height: 1.7;
     text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
 }
 
-@media (max-width: 768px) {
-    .sub-title {
-        font-size: 0.9rem;
-        letter-spacing: 2px;
-    }
-
-    .center-seal {
-        width: 180px;
-    }
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
 }
 
-
-.hero-content {
-    animation: hero-fade-in 1s ease-out both;
+.hero-actions .btn {
+    padding: 0.9rem 1.5rem;
+    font-size: 1.03rem;
 }
 
 @keyframes hero-fade-in {
     from {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(12px);
     }
 }
 
 .scroll-cue {
     position: absolute;
-    bottom: 28px;
+    bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 2;
@@ -131,7 +149,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    opacity: max(0, calc(0.8 - var(--hero-progress, 0) * 5));
+    opacity: max(0, calc(0.7 - var(--hero-progress, 0) * 5));
 }
 
 .scroll-cue:hover {
@@ -139,91 +157,89 @@
 }
 
 .scroll-cue-arrow {
-    width: 14px;
-    height: 14px;
-    border-right: 3px solid #fff;
-    border-bottom: 3px solid #fff;
+    width: 10px;
+    height: 10px;
+    border-right: 1.5px solid #fff;
+    border-bottom: 1.5px solid #fff;
     transform: rotate(45deg);
-    animation: scroll-bounce 1.6s ease-in-out infinite;
+    animation: scroll-bounce 1.8s var(--ease) infinite;
 }
 
 @keyframes scroll-bounce {
-    0%, 100% { translate: 0 -4px; }
-    50% { translate: 0 6px; }
+    0%, 100% { translate: 0 -3px; }
+    50% { translate: 0 4px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .hero-content,
-    #text,
-    .scroll-cue-arrow {
-        animation: none;
-    }
-
-    .hero-bg,
-    .hero-parallax {
-        transform: none;
-        opacity: 1;
-    }
-}
-
-/* Teacher evaluation announcement inside the hero */
+/* Teacher evaluation announcement inside the hero. Sits over the photo, so a translucent panel is fine. */
 .hero-announcement {
     position: relative;
     z-index: 2;
-    /* Starts just below the first screen: only the logo and titles are visible on load. */
-    margin: 2rem 20px 5.5rem;
-    max-width: 560px;
-    width: calc(100% - 40px);
-    box-sizing: border-box;
-    padding: 1.25rem 1.5rem;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(6px);
-    display: flex;
-    flex-direction: column;
+    /* Pushed well below the first screen: on load only the logo, title and buttons are visible. */
+    margin: clamp(4rem, 12vh, 8rem) var(--gutter) 6rem;
+    max-width: 640px;
+    width: calc(100% - 2 * var(--gutter));
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--r-md);
+    background: rgba(8, 20, 40, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 0.75rem;
-    animation: announcement-in 0.6s ease 1.8s both;
+    gap: var(--space-3) var(--space-6);
+    animation: announcement-in 0.6s var(--ease) 0.6s both;
 }
 
 .hero-announcement-badge {
-    background: var(--color-primary);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    color: #ffffff;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
+    color: var(--accent-on-dark);
+}
+
+.hero-announcement-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
 }
 
 .hero-announcement-text {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.95rem;
     line-height: 1.55;
-    color: #f1f5f9;
+    color: rgba(255, 255, 255, 0.88);
 }
 
 .hero-announcement-btn {
-    display: inline-block;
-    background: #ffffff;
-    color: #003977;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: var(--r-sm);
+    background: #fff;
+    color: var(--brand-800);
+    font-size: 0.9rem;
+    font-weight: var(--fw-semibold);
     text-decoration: none;
-    padding: 0.65rem 1.5rem;
-    border-radius: 12px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease);
 }
 
 .hero-announcement-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    background: var(--brand-100);
 }
 
 .hero-announcement-btn:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #fff;
     outline-offset: 3px;
 }
 
@@ -234,8 +250,30 @@
     }
 }
 
+@media (max-width: 640px) {
+    .hero-announcement {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-announcement-btn {
+        justify-self: start;
+    }
+
+    .hero-actions .btn {
+        flex: 1 1 100%;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .hero-content,
+    .scroll-cue-arrow,
     .hero-announcement {
         animation: none;
+    }
+
+    .hero-bg,
+    .hero-parallax {
+        transform: none;
+        opacity: 1;
     }
 }
