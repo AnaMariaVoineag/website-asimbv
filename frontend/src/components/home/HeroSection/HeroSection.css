@@ -67,7 +67,7 @@
 }
 
 .center-seal {
-    width: clamp(140px, 15vw, 200px);
+    width: clamp(164px, 17.5vw, 240px);
     height: auto;
     margin-bottom: var(--space-6);
     object-fit: contain;
