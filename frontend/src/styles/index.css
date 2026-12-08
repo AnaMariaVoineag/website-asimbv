@@ -21,3 +21,19 @@ body, html, #root {
   padding: 0;
   font-family: var(--font-base);
 }
+
+/* Decorative labels (badges, chips, counters, small captions): plain arrow cursor instead of the text
+   cursor, and not selectable, since there is nothing to type or copy there. :where() keeps the
+   specificity at zero, so any clickable element that sets cursor: pointer keeps its hand cursor. */
+:where(
+  .about-badge, .about-visual-tag, .contact-badge, .features-badge, .past-events-badge, .tax-badge,
+  .hero-announcement-badge, .event-category-badge, .event-inline-badge, .event-upcoming-badge,
+  .latest-event-category, .latest-event-upcoming, .milestone-date, .event-date, .event-date-chip,
+  .gallery-counter-badge, .lightbox-counter, .results-counter, .section-label, .info-label,
+  .partners-bar-label, .event-partners-label, .event-placeholder-label, .qr-social-badge,
+  .f230-online-badge, .divider-label, .percent-badge, .success-check-badge, .char-counter
+) {
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}

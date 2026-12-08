@@ -4,7 +4,7 @@ import { useEventFilters } from '../../hooks/useEventFilters';
 import { useEvents } from '../../hooks/useEvents';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useHtmlClass } from '../../hooks/useHtmlClass';
-import { isUpcoming, sortSoonestFirst } from '../../utils/events';
+import { isUpcoming, sortNewestFirst, sortSoonestFirst } from '../../utils/events';
 import EventsFilters from '../../components/events/EventsFilters';
 import EventsList from '../../components/events/EventsList';
 import { EventsEmpty, EventsError, EventsLoading } from '../../components/events/EventsStatus';
@@ -21,7 +21,8 @@ const EventsPage = () => {
   const { events, status } = useEvents();
   // Upcoming events get their own section at the top; the list, filters and pages cover past events.
   const upcoming = useMemo(() => sortSoonestFirst(events.filter((event) => isUpcoming(event))), [events]);
-  const past = useMemo(() => events.filter((event) => !isUpcoming(event)), [events]);
+  // Past events newest first, so the latest ones are on the first page.
+  const past = useMemo(() => sortNewestFirst(events.filter((event) => !isUpcoming(event))), [events]);
   const filters = useEventFilters(past, ITEMS_PER_PAGE);
   const isReady = status === 'ready';
   const hasUpcoming = isReady && upcoming.length > 0;

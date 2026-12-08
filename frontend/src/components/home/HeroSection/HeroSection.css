@@ -170,8 +170,8 @@
 .hero-announcement {
     position: relative;
     z-index: 2;
-    /* Tucks slightly into the first screen as a hint that there is more below. */
-    margin: -2.5rem 20px 5.5rem;
+    /* Starts just below the first screen: only the logo and titles are visible on load. */
+    margin: 2rem 20px 5.5rem;
     max-width: 560px;
     width: calc(100% - 40px);
     box-sizing: border-box;
@@ -188,7 +188,8 @@
 }
 
 .hero-announcement-badge {
-    background: var(--accent-primary);
+    background: var(--color-primary);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     color: #ffffff;
     font-size: 0.75rem;
     font-weight: 700;

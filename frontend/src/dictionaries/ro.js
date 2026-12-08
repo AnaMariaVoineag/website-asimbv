@@ -79,7 +79,7 @@ const ro = {
       partners: {
         title: 'Sponsorizări & Parteneriate',
         description: 'Suntem mereu deschiși la colaborări noi! Contactează-ne pentru a discuta despre oportunități de parteneriat, sponsorizări sau proiecte comune care să aducă valoare comunității IT din Brașov.',
-        button: 'Devino Partener',
+        button: 'Devino partener',
       },
     },
   },
@@ -222,7 +222,7 @@ const ro = {
     messageLabel: 'Mesajul tău',
     messagePlaceholder: 'Scrie-ne detaliile întrebării sau propunerii tale...',
     sending: 'Se trimite mesajul...',
-    send: 'Trimite Mesajul',
+    send: 'Trimite mesajul',
     errors: {
       nameRequired: 'Numele este obligatoriu.',
       nameShort: 'Numele trebuie să aibă cel puțin 3 caractere.',
@@ -261,7 +261,7 @@ const ro = {
       recommended: '✦ Recomandat',
       title: 'Completează Formularul Online',
       description: 'Nu ai formularul tipărit? Completează-l direct aici în câteva minute. Datele ASIMBV sunt precompletate automat — tu doar semnezi digital.',
-      button: 'Completează Formularul 230 Online',
+      button: 'Completează formularul 230 online',
       steps: ['Apasă butonul de mai sus', 'Completează datele personale', 'Trimite direct la ANAF'],
     },
     or: 'SAU încarcă formularul deja completat',

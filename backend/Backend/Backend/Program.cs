@@ -267,6 +267,7 @@ using (var syncScope = app.Services.CreateScope())
     SchemaUpgrade.Apply(syncDb);
     EventContentSync.Apply(syncDb);
     ImagePathSync.Apply(syncDb);
+    CndosContentSync.Apply(syncDb);
     PartnerSync.Apply(syncDb);
 
     // EnsureCreated() never alters an existing table, so add the unique email index to databases

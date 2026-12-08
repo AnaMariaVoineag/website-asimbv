@@ -78,7 +78,7 @@ const en = {
       partners: {
         title: 'Sponsorships & Partnerships',
         description: 'We are always open to new collaborations! Contact us to talk about partnership opportunities, sponsorships or joint projects that bring value to the IT community of Brașov.',
-        button: 'Become a Partner',
+        button: 'Become a partner',
       },
     },
   },
@@ -221,7 +221,7 @@ const en = {
     messageLabel: 'Your message',
     messagePlaceholder: 'Write us the details of your question or proposal...',
     sending: 'Sending message...',
-    send: 'Send Message',
+    send: 'Send message',
     errors: {
       nameRequired: 'The name is required.',
       nameShort: 'The name must be at least 3 characters long.',
@@ -260,7 +260,7 @@ const en = {
       recommended: '✦ Recommended',
       title: 'Fill in the Form Online',
       description: 'Don’t have the printed form? Fill it in right here in a few minutes. The ASIMBV details are pre-filled automatically — you only sign digitally.',
-      button: 'Fill in Form 230 Online',
+      button: 'Fill in form 230 online',
       steps: ['Press the button above', 'Fill in your personal details', 'Send directly to ANAF'],
     },
     or: 'OR upload the form you have already filled in',

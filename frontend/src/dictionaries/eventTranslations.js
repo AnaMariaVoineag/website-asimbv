@@ -70,9 +70,15 @@ From 17 to 19 July, ASIMBv members volunteered, together with ASSM, helping to o
 Over the three days there were working sessions and workshops on teamwork and leadership, covering general concepts about how to collaborate, how to lead and how to motivate a team within an association. We came back to Brașov with new ideas and methods we can apply in our own projects.`,
   },
   12: {
-    title: 'CNDOS National Debate Competition',
-    description: 'Taking part in and supporting the students of Brașov in the academic competition of debate and structured argumentation.',
-    longDescription: null,
+    title: "National Research on Students' Rights and Obligations (CNDOS)",
+    description: "The Romanian Students' Union launched a fully anonymous national research in which students say how many of their rights actually reach them.",
+    longDescription: `The Code of Students' Rights and Obligations states, among other things, that students must be consulted before exam dates are set, that they get a written answer to any request filed with the secretariat, and that they have free access to psychological counselling through the university. The question is how much of this actually happens.
+
+Since 2012, students' rights have gone through three versions of the law. Some were strengthened: bullying is explicitly forbidden, and universities must provide half of the internship places. Others disappeared: in 2012 the social scholarship had to cover at least meals and accommodation, a condition that no longer exists.
+
+What had never been done was to ask students, at national level, how many of these rights really reach them. Through the National Research on Students' Rights and Obligations, the Romanian Students' Union looks at 11 key topics, including scholarships, accommodation, transport, camps, exams, representation and discrimination, for the 2025-2026 academic year.
+
+The questionnaire is fully anonymous, and the results go directly to the Ministry of Education and Research and to the universities. ASIMBv, as a UNI member, supports the research and encourages students to take part.`,
   },
   13: {
     title: 'UNI General Assembly Alba Iulia',

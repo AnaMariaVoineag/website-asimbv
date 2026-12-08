@@ -102,7 +102,7 @@ public static class EventContentSync
             Pe parcursul celor trei zile au avut loc sesiuni de lucru și workshopuri despre lucrul în echipă și leadership, în care au fost parcurse concepte generale despre cum se colaborează, cum se conduce și cum se motivează o echipă în cadrul unei asociații. Ne-am întors în Brașov cu idei și metode noi pe care le putem aplica în proiectele noastre.
             """),
 
-        // Id 12 (Concurs Național de Dezbateri CNDOS) has no approved text yet and is left untouched.
+        // Id 12 (CNDOS) is written by CndosContentSync.
 
         new(13,
             Description: "ASIMBv a fost prezentă la cea de-a LXXIII-a Adunare Generală UNI, desfășurată la Alba Iulia, alături de asociații studențești din toată țara.",
