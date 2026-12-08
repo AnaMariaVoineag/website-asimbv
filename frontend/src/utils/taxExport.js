@@ -117,7 +117,6 @@ const buildPrintableHtml = (data, t, lang) => {
       <div class="card"><div class="card-title">${t('tax.printable.sectionTwo')}</div>${beneficiary}</div>
     </div>
     <div class="footer">${t('tax.printable.footer', { year: new Date().getFullYear() })}</div>
-    <script>window.print();</script>
   </body>
 </html>`;
 };
@@ -128,4 +127,7 @@ export const openPrintableReport = (data, t, lang) => {
   if (!printWindow) return;
   printWindow.document.write(buildPrintableHtml(data, t, lang));
   printWindow.document.close();
+  // Printed from here, not from an inline <script> in the page (a Content-Security-Policy blocks those).
+  printWindow.focus();
+  window.setTimeout(() => printWindow.print(), 300);
 };
