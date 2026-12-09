@@ -14,7 +14,7 @@ public class ContactMessage
         "Înscriere & Voluntariat",
         "Parteneriate & Sponsorizări",
         "Hackathon & Competiții",
-        "Feedback sau Sugestii",
+        "Feedback / Sugestii",
         "Altele"
     ];
 

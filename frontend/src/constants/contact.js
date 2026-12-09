@@ -4,7 +4,7 @@ export const SUBJECT_OPTIONS = [
   'Înscriere & Voluntariat',
   'Parteneriate & Sponsorizări',
   'Hackathon & Competiții',
-  'Feedback sau Sugestii',
+  'Feedback / Sugestii',
   'Altele',
 ];
 

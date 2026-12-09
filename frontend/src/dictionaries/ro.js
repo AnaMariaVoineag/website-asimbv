@@ -211,7 +211,7 @@ const ro = {
       'Înscriere & Voluntariat': 'Înscriere & Voluntariat',
       'Parteneriate & Sponsorizări': 'Parteneriate & Sponsorizări',
       'Hackathon & Competiții': 'Hackathon & Competiții',
-      'Feedback sau Sugestii': 'Feedback sau Sugestii',
+      'Feedback / Sugestii': 'Feedback / Sugestii',
       'Altele': 'Altele',
     },
     badge: 'Contact',

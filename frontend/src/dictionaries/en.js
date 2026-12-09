@@ -210,7 +210,7 @@ const en = {
       'Înscriere & Voluntariat': 'Sign-up & Volunteering',
       'Parteneriate & Sponsorizări': 'Partnerships & Sponsorships',
       'Hackathon & Competiții': 'Hackathon & Competitions',
-      'Feedback sau Sugestii': 'Feedback or Suggestions',
+      'Feedback / Sugestii': 'Feedback / Suggestions',
       'Altele': 'Other',
     },
     badge: 'Contact',
