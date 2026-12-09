@@ -67,7 +67,7 @@ img {
   .latest-event-category, .latest-event-upcoming, .milestone-date, .event-date, .event-date-chip,
   .gallery-counter-badge, .lightbox-counter, .results-counter, .section-label, .info-label,
   .partners-bar-label, .event-partners-label, .event-placeholder-label, .qr-social-badge,
-  .f230-online-badge, .divider-label, .percent-badge, .success-check-badge, .char-counter
+  .f230-online-badge, .char-counter
 ) {
   cursor: default;
   user-select: none;

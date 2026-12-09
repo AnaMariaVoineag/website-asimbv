@@ -7,11 +7,12 @@ import { useAdminResource } from '../useAdminResource';
 import { getBuiltInEnglish } from '../../dictionaries/eventTranslations';
 import { ROUTES } from '../../constants/routes';
 import { assetUrl } from '../../utils/assetUrl';
-import { isUpcoming, parseRoDate } from '../../utils/events';
+import { isUpcoming, parseRoDate, parseRoDateEnd } from '../../utils/events';
 import NewsletterModal from '../components/NewsletterModal';
 import PageHeader from '../components/PageHeader';
 import StateBlock from '../components/StateBlock';
 import { CATEGORY_LABELS } from '../options';
+import { ExternalLinkIcon, MailIcon, PencilIcon, TrashIcon } from '../../components/icons';
 
 const EventsListPage = () => {
   const { refreshStats } = useOutletContext();
@@ -23,7 +24,10 @@ const EventsListPage = () => {
   const resource = useAdminResource('events', () => adminApi.events.list());
 
   const events = useMemo(
-    () => (resource.data ?? []).filter((e) => matchesSearch(search, e.title, e.titleEn, e.date, e.category)),
+    () => (resource.data ?? [])
+      .filter((e) => matchesSearch(search, e.title, e.titleEn, e.date, e.category))
+      // Newest first by the event's last day; dates the parser can't read go last, newest id first.
+      .sort((a, b) => (parseRoDateEnd(b.date) ?? -Infinity) - (parseRoDateEnd(a.date) ?? -Infinity) || b.id - a.id),
     [resource.data, search],
   );
 
@@ -49,7 +53,7 @@ const EventsListPage = () => {
   return (
     <>
       <PageHeader title="Evenimente" subtitle="Tot ce apare pe paginile Evenimente și Acasă.">
-        <Link to="/admin/evenimente/nou" className="adm-btn adm-btn-primary">+ Eveniment nou</Link>
+        <Link to="/admin/evenimente/nou" className="adm-btn adm-btn-primary">Eveniment nou</Link>
       </PageHeader>
 
       <div className="adm-filters">
@@ -103,7 +107,7 @@ const EventsListPage = () => {
                     </td>
                     <td>
                       <div className="adm-tags">
-                        <span className={`adm-tag ${hasEnglish ? 'adm-tag-ok' : 'adm-tag-warn'}`}>{hasEnglish ? 'EN ✓' : 'fără EN'}</span>
+                        <span className={`adm-tag ${hasEnglish ? 'adm-tag-ok' : 'adm-tag-warn'}`}>{hasEnglish ? 'EN' : 'fără EN'}</span>
                         <span className="adm-tag">{plural(e.imageCount, 'imagine', 'imagini')}</span>
                         {e.partnerCount > 0 && <span className="adm-tag">{plural(e.partnerCount, 'partener', 'parteneri')}</span>}
                         {e.hasForm && <span className="adm-tag">formular</span>}
@@ -112,7 +116,7 @@ const EventsListPage = () => {
                             className="adm-tag adm-tag-ok"
                             title={`Trimis pe ${formatDateTime(e.newsletterSentAt)}${e.newsletterRecipientCount != null ? `, către ${e.newsletterRecipientCount} abonați` : ''}`}
                           >
-                            newsletter ✓
+                            newsletter trimis
                           </span>
                         )}
                       </div>
@@ -125,11 +129,11 @@ const EventsListPage = () => {
                         rel="noreferrer"
                         title="Vezi pe site"
                       >
-                        ↗
+                        <ExternalLinkIcon size={16} />
                       </a>
-                      <button type="button" className="adm-icon-btn" onClick={() => setNewsletterEvent(e)} title="Trimite newsletter">✉</button>
-                      <Link className="adm-icon-btn" to={`/admin/evenimente/${e.id}`} title="Editează">✎</Link>
-                      <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(e)} title="Șterge">🗑</button>
+                      <button type="button" className="adm-icon-btn" onClick={() => setNewsletterEvent(e)} title="Trimite newsletter"><MailIcon size={16} /></button>
+                      <Link className="adm-icon-btn" to={`/admin/evenimente/${e.id}`} title="Editează"><PencilIcon size={16} /></Link>
+                      <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(e)} title="Șterge"><TrashIcon size={16} /></button>
                     </td>
                   </tr>
                 );

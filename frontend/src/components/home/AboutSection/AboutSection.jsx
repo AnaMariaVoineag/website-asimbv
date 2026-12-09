@@ -5,8 +5,6 @@ import Reveal from '../../Reveal/Reveal';
 import Tilt from '../../Tilt/Tilt';
 import './AboutSection.css';
 
-const pad = (n) => String(n).padStart(2, '0');
-
 // One maths / CS symbol per highlight, in the spirit of the ∫Σ on the logo. Typography, not icons.
 const GLYPHS = ['Σ', '</>', '⇄', '∫'];
 
@@ -40,7 +38,6 @@ const AboutSection = () => {
           {highlights.map((item, index) => (
             <li key={index} className="about-highlight">
               <span className="about-highlight-glyph" aria-hidden="true">{GLYPHS[index % GLYPHS.length]}</span>
-              <span className="about-highlight-index"><b>{pad(index + 1)}</b> / {pad(highlights.length)}</span>
               <h4 className="about-highlight-title">{item?.title}</h4>
               <p className="about-highlight-desc">{item?.description}</p>
             </li>

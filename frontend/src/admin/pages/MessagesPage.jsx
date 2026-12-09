@@ -6,6 +6,7 @@ import { downloadCsv, formatDateTime, formatRelative, matchesSearch, todayStamp 
 import { useAdminResource } from '../useAdminResource';
 import PageHeader from '../components/PageHeader';
 import StateBlock from '../components/StateBlock';
+import { ArrowLeftIcon, DownloadIcon, ReplyIcon } from '../../components/icons';
 
 const TABS = [
   { id: 'inbox', label: 'Inbox' },
@@ -52,7 +53,7 @@ const MessageDetail = ({ message, onChange, onDelete }) => {
       <div className="adm-message-body">{message.message}</div>
 
       <div className="adm-toolbar">
-        <a className="adm-btn adm-btn-primary" href={replyLink(message)}>↩ Răspunde pe email</a>
+        <a className="adm-btn adm-btn-primary" href={replyLink(message)}><ReplyIcon size={16} />Răspunde pe email</a>
         <button type="button" className="adm-btn" onClick={() => onChange({ isRead: !message.isRead })}>
           {message.isRead ? 'Marchează necitit' : 'Marchează citit'}
         </button>
@@ -173,7 +174,8 @@ const MessagesPage = () => {
     <>
       <PageHeader title="Mesaje de contact" subtitle="Mesajele trimise prin formularul de pe pagina Contact.">
         <button type="button" className="adm-btn" onClick={exportCsv} disabled={messages.length === 0}>
-          ⬇ Export CSV
+          <DownloadIcon size={16} />
+          Export CSV
         </button>
       </PageHeader>
 
@@ -241,7 +243,7 @@ const MessagesPage = () => {
         <div className="adm-card adm-detail-pane">
           {selected ? (
             <>
-              <button type="button" className="adm-btn adm-back-btn" onClick={() => select(null)}>← Înapoi la listă</button>
+              <button type="button" className="adm-btn adm-back-btn" onClick={() => select(null)}><ArrowLeftIcon size={16} />Înapoi la listă</button>
               <MessageDetail
                 key={selected.id}
                 message={selected}

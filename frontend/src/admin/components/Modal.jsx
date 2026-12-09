@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { XIcon } from '../../components/icons';
 
 const Modal = ({ title, onClose, children, footer, wide = false }) => {
   useEffect(() => {
@@ -16,7 +17,7 @@ const Modal = ({ title, onClose, children, footer, wide = false }) => {
         <div className="adm-modal-head">
           <h2>{title}</h2>
           <button type="button" className="adm-icon-btn" onClick={onClose} aria-label="Închide">
-            ×
+            <XIcon size={18} />
           </button>
         </div>
         <div className="adm-modal-body">{children}</div>

@@ -6,6 +6,7 @@ import { downloadCsv, formatDate, formatDateTime, matchesSearch, todayStamp } fr
 import { useAdminResource } from '../useAdminResource';
 import PageHeader from '../components/PageHeader';
 import StateBlock from '../components/StateBlock';
+import { CopyIcon, DownloadIcon, TrashIcon } from '../../components/icons';
 
 const SubscribersPage = () => {
   const { refreshStats } = useOutletContext();
@@ -63,8 +64,8 @@ const SubscribersPage = () => {
         title="Abonați newsletter"
         subtitle={resource.status === 'ready' ? `${active.length} activi · ${all.length - active.length} dezabonați` : 'Persoanele abonate din footer-ul site-ului.'}
       >
-        <button type="button" className="adm-btn" onClick={copyEmails} disabled={active.length === 0}>⧉ Copiază adresele active</button>
-        <button type="button" className="adm-btn" onClick={exportCsv} disabled={list.length === 0}>⬇ Export CSV</button>
+        <button type="button" className="adm-btn" onClick={copyEmails} disabled={active.length === 0}><CopyIcon size={16} />Copiază adresele active</button>
+        <button type="button" className="adm-btn" onClick={exportCsv} disabled={list.length === 0}><DownloadIcon size={16} />Export CSV</button>
       </PageHeader>
 
       <div className="adm-filters">
@@ -108,7 +109,7 @@ const SubscribersPage = () => {
                   </td>
                   <td>{formatDate(s.subscribedAt)}</td>
                   <td className="adm-row-actions">
-                    <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(s)} title="Șterge definitiv">🗑</button>
+                    <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(s)} title="Șterge definitiv"><TrashIcon size={16} /></button>
                   </td>
                 </tr>
               ))}

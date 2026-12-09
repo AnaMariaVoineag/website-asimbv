@@ -3,6 +3,7 @@ import { adminApi } from '../adminApi';
 import { formatRelative } from '../format';
 import { useAdminResource } from '../useAdminResource';
 import PageHeader from '../components/PageHeader';
+import { ArrowRightIcon } from '../../components/icons';
 
 const StatCard = ({ to, label, value, note, accent }) => (
   <Link to={to} className={`adm-stat ${accent ? 'adm-stat-accent' : ''}`}>
@@ -20,7 +21,7 @@ const OverviewPage = () => {
   return (
     <>
       <PageHeader title="Bun venit!" subtitle="O privire de ansamblu asupra site-ului ASIMBv.">
-        <Link to="/admin/evenimente/nou" className="adm-btn adm-btn-primary">+ Eveniment nou</Link>
+        <Link to="/admin/evenimente/nou" className="adm-btn adm-btn-primary">Eveniment nou</Link>
       </PageHeader>
 
       <div className="adm-stats">
@@ -39,12 +40,12 @@ const OverviewPage = () => {
       <section className="adm-card">
         <div className="adm-card-head">
           <h2>Mesaje noi</h2>
-          <Link to="/admin/mesaje" className="adm-link">Toate mesajele →</Link>
+          <Link to="/admin/mesaje" className="adm-link">Toate mesajele <ArrowRightIcon size={14} /></Link>
         </div>
         {unread.status === 'loading' && <p className="adm-muted">Se încarcă…</p>}
         {unread.status === 'error' && <p className="adm-muted">{unread.error.message}</p>}
         {unread.status === 'ready' && latest.length === 0 && (
-          <p className="adm-muted">Niciun mesaj necitit. 🎉</p>
+          <p className="adm-muted">Niciun mesaj necitit.</p>
         )}
         <ul className="adm-mini-list">
           {latest.map((m) => (

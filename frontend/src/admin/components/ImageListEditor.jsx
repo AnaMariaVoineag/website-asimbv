@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { assetUrl } from '../../utils/assetUrl';
 import ImageUploadButton from './ImageUploadButton';
+import { ArrowLeftIcon, ArrowRightIcon, XIcon } from '../../components/icons';
 
 const move = (list, from, to) => {
   const copy = [...list];
@@ -30,9 +31,9 @@ const ImageListEditor = ({ images, onChange }) => {
             <img src={assetUrl(src)} alt="" loading="lazy" />
             {index === 0 && <span className="adm-image-cover">Copertă</span>}
             <div className="adm-image-actions">
-              <button type="button" className="adm-icon-btn" disabled={index === 0} onClick={() => onChange(move(images, index, index - 1))} aria-label="Mută mai devreme">←</button>
-              <button type="button" className="adm-icon-btn" disabled={index === images.length - 1} onClick={() => onChange(move(images, index, index + 1))} aria-label="Mută mai târziu">→</button>
-              <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => onChange(images.filter((_, i) => i !== index))} aria-label="Elimină">×</button>
+              <button type="button" className="adm-icon-btn" disabled={index === 0} onClick={() => onChange(move(images, index, index - 1))} aria-label="Mută mai devreme"><ArrowLeftIcon size={15} /></button>
+              <button type="button" className="adm-icon-btn" disabled={index === images.length - 1} onClick={() => onChange(move(images, index, index + 1))} aria-label="Mută mai târziu"><ArrowRightIcon size={15} /></button>
+              <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => onChange(images.filter((_, i) => i !== index))} aria-label="Elimină"><XIcon size={15} /></button>
             </div>
             <span className="adm-image-path" title={src}>{src.split('/').pop()}</span>
           </li>

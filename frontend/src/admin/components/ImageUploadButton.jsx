@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { adminApi } from '../adminApi';
 import { useToast } from '../contexts';
+import { UploadIcon } from '../../components/icons';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
 
@@ -67,7 +68,12 @@ const ImageUploadButton = ({ folder, multiple = false, onUploaded, label = 'Înc
         onChange={(e) => e.target.files.length && upload(e.target.files)}
       />
       <button type="button" className="adm-btn" disabled={progress !== null} onClick={() => input.current?.click()}>
-        {progress ? `Se încarcă ${progress}…` : `⬆ ${label}`}
+        {progress ? `Se încarcă ${progress}…` : (
+          <>
+            <UploadIcon size={16} />
+            {label}
+          </>
+        )}
       </button>
     </>
   );

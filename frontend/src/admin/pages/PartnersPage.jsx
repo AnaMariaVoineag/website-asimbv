@@ -13,6 +13,7 @@ import StateBlock from '../components/StateBlock';
 import Modal from '../components/Modal';
 import Field from '../components/Field';
 import ImageUploadButton from '../components/ImageUploadButton';
+import { PencilIcon, TrashIcon } from '../../components/icons';
 
 const EMPTY = { name: '', type: '', label: '', labelEn: '', displayOrder: 0, logoUrl: '', websiteUrl: '' };
 
@@ -164,7 +165,7 @@ const PartnersPage = () => {
   return (
     <>
       <PageHeader title="Parteneri" subtitle="Bara de parteneri de deasupra footer-ului și partenerii de pe paginile evenimentelor.">
-        <button type="button" className="adm-btn adm-btn-primary" onClick={() => setEditing('new')}>+ Partener nou</button>
+        <button type="button" className="adm-btn adm-btn-primary" onClick={() => setEditing('new')}>Partener nou</button>
       </PageHeader>
 
       <div className="adm-filters">
@@ -210,8 +211,8 @@ const PartnersPage = () => {
                   <td>{p.type ? p.displayOrder : '—'}</td>
                   <td>{p.eventCount || '—'}</td>
                   <td className="adm-row-actions" onClick={(ev) => ev.stopPropagation()}>
-                    <button type="button" className="adm-icon-btn" onClick={() => setEditing(p)} title="Editează">✎</button>
-                    <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(p)} title="Șterge">🗑</button>
+                    <button type="button" className="adm-icon-btn" onClick={() => setEditing(p)} title="Editează"><PencilIcon size={16} /></button>
+                    <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(p)} title="Șterge"><TrashIcon size={16} /></button>
                   </td>
                 </tr>
               ))}

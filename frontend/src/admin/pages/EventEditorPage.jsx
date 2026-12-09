@@ -14,6 +14,7 @@ import StateBlock from '../components/StateBlock';
 import Field from '../components/Field';
 import ImageListEditor from '../components/ImageListEditor';
 import NewsletterModal from '../components/NewsletterModal';
+import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, ExternalLinkIcon, MailIcon, XIcon } from '../../components/icons';
 
 const EMPTY = {
   title: '',
@@ -112,9 +113,9 @@ const PartnersEditor = ({ value, onChange, allPartners }) => {
               onChange={(e) => update(index, { role: e.target.value })}
             />
             <span className="adm-row-actions">
-              <button type="button" className="adm-icon-btn" disabled={index === 0} onClick={() => move(index, -1)} aria-label="Mută în sus">↑</button>
-              <button type="button" className="adm-icon-btn" disabled={index === value.length - 1} onClick={() => move(index, 1)} aria-label="Mută în jos">↓</button>
-              <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => onChange(value.filter((_, i) => i !== index))} aria-label="Elimină">×</button>
+              <button type="button" className="adm-icon-btn" disabled={index === 0} onClick={() => move(index, -1)} aria-label="Mută în sus"><ArrowUpIcon size={15} /></button>
+              <button type="button" className="adm-icon-btn" disabled={index === value.length - 1} onClick={() => move(index, 1)} aria-label="Mută în jos"><ArrowDownIcon size={15} /></button>
+              <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => onChange(value.filter((_, i) => i !== index))} aria-label="Elimină"><XIcon size={15} /></button>
             </span>
           </li>
         ))}
@@ -125,7 +126,7 @@ const PartnersEditor = ({ value, onChange, allPartners }) => {
           {available.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         <button type="button" className="adm-btn" onClick={add} disabled={!toAdd}>Adaugă</button>
-        <Link to="/admin/parteneri" className="adm-link" target="_blank">Partener nou ↗</Link>
+        <Link to="/admin/parteneri" className="adm-link" target="_blank">Partener nou <ExternalLinkIcon size={14} /></Link>
       </div>
       <p className="adm-field-hint">Rolurile din sugestii sunt traduse automat în engleză; un rol nou rămâne în română pe versiunea în engleză.</p>
     </div>
@@ -252,12 +253,12 @@ const EventForm = ({ id, initialForm, allPartners }) => {
         title={isNew ? 'Eveniment nou' : 'Editează eveniment'}
         subtitle={isNew ? 'Completează detaliile; evenimentul apare pe site imediat după salvare.' : `#${id} · ${initial?.title}`}
       >
-        <Link to="/admin/evenimente" className="adm-btn">← Înapoi</Link>
+        <Link to="/admin/evenimente" className="adm-btn"><ArrowLeftIcon size={16} />Înapoi</Link>
         {!isNew && (
-          <a href={assetUrl(ROUTES.eventDetails(id))} target="_blank" rel="noreferrer" className="adm-btn">Vezi pe site ↗</a>
+          <a href={assetUrl(ROUTES.eventDetails(id))} target="_blank" rel="noreferrer" className="adm-btn">Vezi pe site <ExternalLinkIcon size={15} /></a>
         )}
         {!isNew && (
-          <button type="button" className="adm-btn adm-btn-primary" onClick={openNewsletter}>✉ Trimite newsletter</button>
+          <button type="button" className="adm-btn adm-btn-primary" onClick={openNewsletter}><MailIcon size={16} />Trimite newsletter</button>
         )}
       </PageHeader>
 
@@ -328,7 +329,7 @@ const EventForm = ({ id, initialForm, allPartners }) => {
               hint={
                 form.date.trim() ? (
                   parsedDate ? (
-                    <span className="adm-ok">✓ Recunoscută: {parsedDate}</span>
+                    <span className="adm-ok"><CheckIcon size={14} /> Recunoscută: {parsedDate}</span>
                   ) : (
                     <span className="adm-warn">Data nu e recunoscută, deci evenimentul nu poate fi ordonat cronologic pe pagina principală. Folosește formatul „21 mai 2026” sau „21-24 mai 2026”.</span>
                   )

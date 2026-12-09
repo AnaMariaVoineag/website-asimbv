@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmContext } from '../contexts';
+import { CheckIcon, HelpIcon, InfoIcon, TrashIcon } from '../../components/icons';
 
-const TrashIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-  </svg>
-);
-
-const ICONS = { danger: <TrashIcon />, default: '?', info: 'i', success: '✓' };
+const ICONS = {
+  danger: <TrashIcon size={20} />,
+  default: <HelpIcon size={20} />,
+  info: <InfoIcon size={20} />,
+  success: <CheckIcon size={20} />,
+};
 
 const Dialog = ({ options, onResult }) => {
   const {

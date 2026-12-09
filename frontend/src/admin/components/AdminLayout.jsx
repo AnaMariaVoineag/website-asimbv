@@ -4,13 +4,14 @@ import logo from '../../assets/logo_asimbv_circle.png';
 import { adminApi } from '../adminApi';
 import { useAdminAuth } from '../contexts';
 import { useAdminResource } from '../useAdminResource';
+import { CalendarIcon, ExternalLinkIcon, HandshakeIcon, LayoutIcon, LogOutIcon, MailIcon, UsersIcon } from '../../components/icons';
 
 const NAV = [
-  { to: '/admin', label: 'Prezentare', icon: '◧', end: true },
-  { to: '/admin/mesaje', label: 'Mesaje', icon: '✉', badge: 'unreadMessages' },
-  { to: '/admin/evenimente', label: 'Evenimente', icon: '◷' },
-  { to: '/admin/parteneri', label: 'Parteneri', icon: '◈' },
-  { to: '/admin/abonati', label: 'Newsletter', icon: '✦' },
+  { to: '/admin', label: 'Prezentare', Icon: LayoutIcon, end: true },
+  { to: '/admin/mesaje', label: 'Mesaje', Icon: MailIcon, badge: 'unreadMessages' },
+  { to: '/admin/evenimente', label: 'Evenimente', Icon: CalendarIcon },
+  { to: '/admin/parteneri', label: 'Parteneri', Icon: HandshakeIcon },
+  { to: '/admin/abonati', label: 'Newsletter', Icon: UsersIcon },
 ];
 
 const AdminLayout = () => {
@@ -30,7 +31,7 @@ const AdminLayout = () => {
         <Link to="/admin" className="adm-brand">
           <img src={logo} alt="" />
           <span>
-            ASIMBv
+            ASIMBV
             <small>Administrare</small>
           </span>
         </Link>
@@ -40,7 +41,7 @@ const AdminLayout = () => {
             const count = item.badge ? stats.data?.[item.badge] : 0;
             return (
               <NavLink key={item.to} to={item.to} end={item.end} className="adm-nav-link">
-                <span className="adm-nav-icon" aria-hidden="true">{item.icon}</span>
+                <item.Icon className="adm-nav-icon" size={18} />
                 <span>{item.label}</span>
                 {count > 0 && <span className="adm-badge">{count}</span>}
               </NavLink>
@@ -51,11 +52,11 @@ const AdminLayout = () => {
         <div className="adm-sidebar-footer">
           {email && <span className="adm-account" title={email}>{email}</span>}
           <a href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer" className="adm-nav-link">
-            <span className="adm-nav-icon" aria-hidden="true">↗</span>
+            <ExternalLinkIcon className="adm-nav-icon" size={18} />
             <span>Vezi site-ul</span>
           </a>
           <button type="button" className="adm-nav-link adm-logout" onClick={logout}>
-            <span className="adm-nav-icon" aria-hidden="true">⏻</span>
+            <LogOutIcon className="adm-nav-icon" size={18} />
             <span>Deconectare</span>
           </button>
         </div>

@@ -33,6 +33,9 @@ header de pagină) sunt în `src/styles/index.css`.
 12. **Text concret, nu generic:** nume, date, cifre. Fără „pasionați”, „de impact”, „experiență completă”. Sloganul „Codăm viitorul, calculăm succesul!” rămâne.
 13. **Limba e consecventă:** fiecare text vizibil trece prin dicționare, în ambele limbi.
 
+## Admin (/admin)
+Același sistem, prefixat `adm-` în `src/admin/admin.css`: tokenii de mai sus, chip-urile de categorie identice cu cele de pe carduri (`adm-pill-*`), etichete mono pentru capete de tabel și statistici, iconițe SVG din `components/icons` (nu glife Unicode sau emoji).
+
 ## Checklist înainte de PR
 - [ ] Niciun `#hex`, `transition: all`, `linear-gradient(135deg…)` sau `font-weight: 800` nou
 - [ ] Componentele noi folosesc `.btn`, `.eyebrow`, `.section-head` / `.page-head`
