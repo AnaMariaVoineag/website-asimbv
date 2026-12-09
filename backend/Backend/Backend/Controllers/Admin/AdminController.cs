@@ -7,7 +7,7 @@ namespace Backend.Controllers.Admin;
 
 /// <summary>
 /// Entry points of the admin dashboard. Every admin endpoint requires a session token from
-/// POST api/admin/login (AdminAuthController), sent as "Authorization: Bearer ...".
+/// POST api/admin/sessions (AdminSessionsController), sent as "Authorization: Bearer ...".
 /// </summary>
 [ApiController]
 [Route("api/admin")]
@@ -15,17 +15,11 @@ namespace Backend.Controllers.Admin;
 public class AdminController : ControllerBase
 {
     private readonly AppDbContext _context;
-    private readonly AdminAuth _auth;
 
-    public AdminController(AppDbContext context, AdminAuth auth)
+    public AdminController(AppDbContext context)
     {
         _context = context;
-        _auth = auth;
     }
-
-    // GET api/admin/session: whether the stored session is still valid, and for which account.
-    [HttpGet("session")]
-    public IActionResult Session() => Ok(new { ok = true, email = _auth.Email });
 
     // GET api/admin/stats: numbers for the overview page.
     [HttpGet("stats")]

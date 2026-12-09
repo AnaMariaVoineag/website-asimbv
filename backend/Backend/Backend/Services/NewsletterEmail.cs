@@ -52,7 +52,7 @@ public static partial class NewsletterEmail
     public static string UnsubscribePageUrl(string siteUrl, string token) =>
         $"{siteUrl}/dezabonare?token={Uri.EscapeDataString(token)}";
 
-    public static string EventUrl(string siteUrl, int eventId) => $"{siteUrl}/event-details/{eventId}";
+    public static string EventUrl(string siteUrl, int eventId) => $"{siteUrl}/evenimente/{eventId}";
 
     /// <summary>Absolute URL of an image stored as a site path (/poze_evenimente/..., /api/uploads/...).</summary>
     public static string? AbsoluteUrl(string siteUrl, string? path)

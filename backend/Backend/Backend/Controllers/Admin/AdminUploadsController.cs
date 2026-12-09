@@ -1,3 +1,4 @@
+using Backend.Api;
 using Backend.Security;
 using Backend.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -18,21 +19,26 @@ public class AdminUploadsController : ControllerBase
         _storage = storage;
     }
 
-    // POST api/admin/uploads?folder=events|partners  (multipart/form-data, field "file")
-    // Returns { url } to put in an event's images or a partner's logo.
-    [HttpPost]
+    // POST api/admin/uploads/events | api/admin/uploads/partners  (multipart/form-data, field "file")
+    // -> 201 { url } with Location = the image's address, to put in an event's images or a partner's logo.
+    [HttpPost("{folder}")]
     [RequestSizeLimit(RequestLimit)]
     [RequestFormLimits(MultipartBodyLengthLimit = RequestLimit)]
-    public async Task<IActionResult> Upload(IFormFile? file, [FromQuery] string? folder)
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
+    public async Task<IActionResult> Upload(string folder, IFormFile? file)
     {
-        if (folder is null || !UploadStorage.Folders.Contains(folder))
-            return BadRequest(new { message = "Folder de încărcare invalid." });
+        if (!UploadStorage.Folders.Contains(folder))
+            return this.NotFoundProblem("Folder de încărcare inexistent.");
 
         if (file is null || file.Length == 0)
-            return BadRequest(new { message = "Niciun fișier nu a fost încărcat." });
+            return this.Invalid("file", "Niciun fișier nu a fost încărcat.");
 
         if (file.Length > UploadStorage.MaxFileBytes)
-            return BadRequest(new { message = $"Imaginea poate avea cel mult {UploadStorage.MaxFileBytes / (1024 * 1024)} MB." });
+            return this.ProblemResult(StatusCodes.Status413PayloadTooLarge, ProblemCodes.PayloadTooLarge,
+                $"Imaginea poate avea cel mult {UploadStorage.MaxFileBytes / (1024 * 1024)} MB.");
 
         var header = new byte[12];
         int read;
@@ -43,7 +49,8 @@ public class AdminUploadsController : ControllerBase
 
         var extension = UploadStorage.DetectExtension(header.AsSpan(0, read));
         if (extension is null)
-            return BadRequest(new { message = "Sunt acceptate doar imagini PNG, JPG, WEBP sau GIF." });
+            return this.ProblemResult(StatusCodes.Status415UnsupportedMediaType, ProblemCodes.UnsupportedMediaType,
+                "Sunt acceptate doar imagini PNG, JPG, WEBP sau GIF.");
 
         // The name is generated, never taken from the upload, so it can't escape the folder or collide.
         var fileName = $"{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}{extension}";
@@ -54,6 +61,7 @@ public class AdminUploadsController : ControllerBase
             await file.CopyToAsync(target);
         }
 
-        return Ok(new { url = $"{UploadStorage.RequestPath}/{folder}/{fileName}" });
+        var url = $"{UploadStorage.RequestPath}/{folder}/{fileName}";
+        return Created(url, new { url });
     }
 }

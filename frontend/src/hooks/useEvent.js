@@ -14,7 +14,7 @@ export const useEvent = (id) => {
   const event = useMemo(() => (data ? localizeEvent(data, lang) : null), [data, lang]);
 
   if (status === 'error') {
-    if (error.status === 404) return { event: null, status: 'not-found' };
+    if (error.code === 'not_found') return { event: null, status: 'not-found' };
     console.error('[useEvent] fetch error:', error);
     return { event: null, status: 'error' };
   }

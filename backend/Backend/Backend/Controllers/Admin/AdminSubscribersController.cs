@@ -1,3 +1,4 @@
+using Backend.Api;
 using Backend.Data;
 using Backend.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +35,6 @@ public class AdminSubscribersController : ControllerBase
     public async Task<IActionResult> DeleteSubscriber(int id)
     {
         var deleted = await _context.NewsletterSubscribers.Where(s => s.Id == id).ExecuteDeleteAsync();
-        return deleted == 0 ? NotFound(new { message = "Abonatul nu mai există." }) : NoContent();
+        return deleted == 0 ? this.NotFoundProblem("Abonatul nu mai există.") : NoContent();
     }
 }

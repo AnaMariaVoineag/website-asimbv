@@ -169,6 +169,7 @@ const ro = {
     subscribe: 'Abonează-te',
     subscribeError: 'Eroare la abonare. Încearcă din nou.',
     subscribed: 'Te-ai abonat cu succes! Vei primi vești despre evenimentele și workshopurile ASIMBV.',
+    resubscribed: 'Bine ai revenit! Ai fost re-abonat cu succes la newsletter-ul ASIMBV.',
     duplicate: 'Această adresă de email este deja abonată.',
     networkError: 'Nu s-a putut conecta la server. Încearcă mai târziu.',
     copyright: '© {year} ASIM Brașov. Toate drepturile rezervate.',
@@ -271,6 +272,18 @@ const ro = {
       button: 'Completează formularul 230 online',
       steps: ['Apasă butonul de mai sus', 'Completează datele personale', 'Trimite direct la ANAF'],
     },
+  },
+
+  // Error codes of the API (Api/ProblemCodes.cs in the backend); see utils/errorText.js.
+  errors: {
+    validation_failed: 'Datele trimise nu sunt valide.',
+    not_found: 'Nu am găsit ce ai căutat.',
+    already_subscribed: 'Această adresă de email este deja abonată.',
+    rate_limited: 'Prea multe încercări. Așteaptă un minut și încearcă din nou.',
+    payload_too_large: 'Conținutul trimis este prea mare.',
+    unsupported_media_type: 'Tipul de conținut nu este acceptat.',
+    internal_error: 'A apărut o eroare pe server. Încearcă din nou mai târziu.',
+    email_delivery_failed: 'Emailul nu a putut fi trimis.',
   },
 };
 

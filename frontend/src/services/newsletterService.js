@@ -1,6 +1,12 @@
-import { request, postJson } from './api';
+import { send, sendWithStatus } from './api';
 
-export const subscribe = ({ email, name }) => postJson('/newsletter/subscribe', { email, name });
+// Resolves to { email, name, subscribedAt, reactivated }: 201 = new subscriber, 200 = subscribed again
+// after unsubscribing. Throws ApiError with code 'already_subscribed' when the address is already active.
+export const subscribe = async ({ email, name }) => {
+  const { status, data } = await sendWithStatus('/newsletter/subscriptions', { method: 'POST', body: { email, name } });
+  return { ...data, reactivated: status === 200 };
+};
 
+// 204 also when the address was already unsubscribed; ApiError 'not_found' for an unknown token.
 export const unsubscribe = (token) =>
-  request(`/newsletter/unsubscribe?token=${encodeURIComponent(token)}`, { method: 'DELETE' });
+  send(`/newsletter/subscriptions/${encodeURIComponent(token)}`, { method: 'DELETE' });

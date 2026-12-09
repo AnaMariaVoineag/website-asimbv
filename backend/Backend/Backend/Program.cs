@@ -1,4 +1,8 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.Json;
 using System.Threading.RateLimiting;
+using Backend.Api;
 using Backend.Controllers.Admin;
 using Backend.Data;
 using Backend.Security;
@@ -11,7 +15,51 @@ using Microsoft.AspNetCore.HttpOverrides;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+// Every error of the API is RFC 9457 problem details (application/problem+json) with a stable "code";
+// see Api/ProblemCodes.cs. This covers the errors the framework produces on its own too (unknown route,
+// 405, 415, unhandled exceptions), which get their code from the status.
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = ctx =>
+    {
+        var problem = ctx.ProblemDetails;
+        // Problems.Build already filled everything in; only framework-generated problems lack a code.
+        if (!problem.Extensions.ContainsKey("code"))
+        {
+            var code = ProblemCodes.FromStatus(problem.Status);
+            problem.Extensions["code"] = code;
+            problem.Type = ProblemCodes.TypeFor(code);
+            problem.Title = ProblemCodes.TitleFor(code);
+            if (problem.Status >= 500) problem.Detail = null; // never send exception text to the client
+        }
+        problem.Instance ??= ctx.HttpContext.Request.Path;
+        problem.Extensions.TryAdd("traceId", Activity.Current?.Id ?? ctx.HttpContext.TraceIdentifier);
+    };
+});
+
+builder.Services.AddControllers()
+    // Timestamps are always UTC and written with a trailing "Z" (SQLite returns them without a kind).
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()))
+    // A body that can't be read (malformed JSON, wrong types) gets the same shape as our own validation.
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = ctx =>
+        {
+            var errors = ctx.ModelState
+                .Where(entry => entry.Value is { Errors.Count: > 0 })
+                .ToDictionary(
+                    entry => JsonNamingPolicy.CamelCase.ConvertName(entry.Key.TrimStart('$', '.')),
+                    entry => entry.Value!.Errors
+                        .Select(error => string.IsNullOrEmpty(error.ErrorMessage) ? "Valoare invalidă." : error.ErrorMessage)
+                        .ToArray());
+            return Problems.Result(ctx.HttpContext, StatusCodes.Status400BadRequest, ProblemCodes.ValidationFailed,
+                "Cererea nu are formatul așteptat.", errors);
+        };
+    });
+
+// Links the API generates (Location headers) are lowercase, like every route.
+builder.Services.AddRouting(options => options.LowercaseUrls = true);
+
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 // Event newsletters, sent in the background from the admin dashboard (one at a time).
 builder.Services.AddSingleton<NewsletterSender>();
@@ -32,10 +80,18 @@ builder.Services.AddSingleton<AdminAuth>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.OnRejected = (context, cancellationToken) =>
-        new ValueTask(context.HttpContext.Response.WriteAsJsonAsync(
-            new { message = "Prea multe încercări. Așteaptă un minut și încearcă din nou." }, cancellationToken));
-    options.AddPolicy(AdminAuthController.LoginRateLimitPolicy, httpContext =>
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        var http = context.HttpContext;
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            http.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+
+        var problem = Problems.Build(http, StatusCodes.Status429TooManyRequests, ProblemCodes.RateLimited,
+            "Prea multe încercări. Așteaptă un minut și încearcă din nou.");
+        await http.RequestServices.GetRequiredService<IProblemDetailsService>()
+            .WriteAsync(new ProblemDetailsContext { HttpContext = http, ProblemDetails = problem });
+    };
+    options.AddPolicy(AdminSessionsController.LoginRateLimitPolicy, httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
@@ -85,7 +141,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(allowedOrigins)
               .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
-              .WithHeaders("Content-Type", "Authorization");
+              .WithHeaders("Content-Type", "Authorization")
+              .WithExposedHeaders("Location", "Retry-After", "Deprecation", "Sunset", "Link");
     });
 });
 
@@ -290,6 +347,11 @@ if (trustForwardedHeaders)
     app.UseForwardedHeaders();
 }
 
+// Unhandled exception -> 500 problem details without internals (details stay in the log, matched by traceId).
+app.UseExceptionHandler();
+// Empty-body errors (unknown route, 405, 415, ...) -> problem details too.
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -321,3 +383,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Lets integration tests start the app with WebApplicationFactory<Program>.
+public partial class Program { }

@@ -167,6 +167,7 @@ const en = {
     subscribe: 'Subscribe',
     subscribeError: 'Could not subscribe. Please try again.',
     subscribed: 'You\u2019ve subscribed successfully! You\u2019ll get news about ASIMBV events and workshops.',
+    resubscribed: 'Welcome back! You are subscribed to the ASIMBV newsletter again.',
     duplicate: 'This email address is already subscribed.',
     networkError: 'Could not connect to the server. Please try again later.',
     copyright: '© {year} ASIM Brașov. All rights reserved.',
@@ -270,6 +271,18 @@ const en = {
       button: 'Fill in form 230 online',
       steps: ['Press the button above', 'Fill in your personal details', 'Send directly to ANAF'],
     },
+  },
+
+  // Error codes of the API (Api/ProblemCodes.cs in the backend); see utils/errorText.js.
+  errors: {
+    validation_failed: 'Some of the details you sent are not valid.',
+    not_found: 'We could not find what you were looking for.',
+    already_subscribed: 'This email address is already subscribed.',
+    rate_limited: 'Too many attempts. Wait a minute and try again.',
+    payload_too_large: 'What you sent is too large.',
+    unsupported_media_type: 'This type of content is not accepted.',
+    internal_error: 'Something went wrong on our side. Please try again later.',
+    email_delivery_failed: 'The email could not be sent.',
   },
 };
 

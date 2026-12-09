@@ -1,3 +1,4 @@
+using Backend.Api;
 using Backend.Data;
 using Backend.Models;
 using Backend.Security;
@@ -75,10 +76,12 @@ public class AdminNewsletterController : ControllerBase
     {
         var (item, upcoming, subject, intro, problem) = await LoadDraftAsync(id, input);
         if (problem is not null) return problem;
-        if (!_sender.Settings.IsConfigured) return BadRequest(new { message = NotConfigured });
+        if (!_sender.Settings.IsConfigured) return EmailNotConfigured();
 
         var to = _auth.Email;
-        if (to is null) return BadRequest(new { message = "Adresa de admin (Admin:Email) nu este configurată." });
+        if (to is null)
+            return this.ProblemResult(StatusCodes.Status503ServiceUnavailable, ProblemCodes.AdminNotConfigured,
+                "Adresa de admin (Admin:Email) nu este configurată.");
 
         try
         {
@@ -87,14 +90,14 @@ public class AdminNewsletterController : ControllerBase
         catch (MailKit.Security.AuthenticationException ex)
         {
             _logger.LogError(ex, "[Newsletter] SMTP authentication failed (test email)");
-            return StatusCode(StatusCodes.Status502BadGateway,
-                new { message = "Autentificarea la serverul de email a eșuat. Verifică SMTP_APP_PASSWORD pe server." });
+            return this.ProblemResult(StatusCodes.Status502BadGateway, ProblemCodes.EmailDeliveryFailed,
+                "Autentificarea la serverul de email a eșuat. Verifică SMTP_APP_PASSWORD pe server.");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "[Newsletter] Test email failed");
-            return StatusCode(StatusCodes.Status502BadGateway,
-                new { message = "Emailul de test nu a putut fi trimis. Detalii în logurile serverului." });
+            return this.ProblemResult(StatusCodes.Status502BadGateway, ProblemCodes.EmailDeliveryFailed,
+                "Emailul de test nu a putut fi trimis. Detalii în logurile serverului.");
         }
 
         return Ok(new { sentTo = to });
@@ -106,7 +109,7 @@ public class AdminNewsletterController : ControllerBase
     {
         var (item, upcoming, subject, intro, problem) = await LoadDraftAsync(id, input);
         if (problem is not null) return problem;
-        if (!_sender.Settings.IsConfigured) return BadRequest(new { message = NotConfigured });
+        if (!_sender.Settings.IsConfigured) return EmailNotConfigured();
 
         var recipients = await _context.NewsletterSubscribers.AsNoTracking()
             .Where(s => s.IsActive)
@@ -115,34 +118,40 @@ public class AdminNewsletterController : ControllerBase
             .ToListAsync();
 
         if (recipients.Count == 0)
-            return BadRequest(new { message = "Nu există abonați activi." });
+            return this.ConflictProblem(ProblemCodes.NoActiveSubscribers, "Nu există abonați activi.");
 
         if (!_sender.TryStart(item!, upcoming, subject, intro, recipients))
-            return Conflict(new { message = "Un newsletter este deja în curs de trimitere. Așteaptă să se termine." });
+            return this.ConflictProblem(ProblemCodes.NewsletterInProgress,
+                "Un newsletter este deja în curs de trimitere. Așteaptă să se termine.");
 
-        return Accepted(_sender.Status);
+        // 202 + Location: the status resource the dashboard polls.
+        return AcceptedAtAction(nameof(GetStatus), _sender.Status);
     }
 
     // GET api/admin/newsletter/status: the newsletter being sent or the last one (empty after a restart).
     [HttpGet("status")]
     public ActionResult<NewsletterJobStatus?> GetStatus() => Ok(_sender.Status);
 
+    // Sending email is a server feature that isn't set up: 503, like the admin login when Admin:* is missing.
+    private ObjectResult EmailNotConfigured() =>
+        this.ProblemResult(StatusCodes.Status503ServiceUnavailable, ProblemCodes.EmailNotConfigured, NotConfigured);
+
     private async Task<(EventItem? Item, bool Upcoming, string Subject, string Intro, ActionResult? Problem)> LoadDraftAsync(int id, NewsletterDraftInput input)
     {
         var item = await _context.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
         if (item is null)
-            return (null, false, "", "", NotFound(new { message = "Evenimentul nu mai există." }));
+            return (null, false, "", "", this.NotFoundProblem("Evenimentul nu mai există."));
 
         var upcoming = NewsletterEmail.IsUpcoming(item.Date, RomanianCalendar.Today(_time));
         var subject = input.Subject?.Trim() is { Length: > 0 } typed ? typed : NewsletterEmail.DefaultSubject(item, upcoming);
         var intro = input.Intro ?? NewsletterEmail.DefaultIntro(upcoming);
 
         if (subject.Length > SubjectMaxLength)
-            return (item, upcoming, subject, intro, BadRequest(new { message = $"Subiectul poate avea cel mult {SubjectMaxLength} de caractere." }));
+            return (item, upcoming, subject, intro, this.Invalid("subject", $"Subiectul poate avea cel mult {SubjectMaxLength} de caractere."));
         if (intro.Length > IntroMaxLength)
-            return (item, upcoming, subject, intro, BadRequest(new { message = $"Mesajul de început poate avea cel mult {IntroMaxLength} de caractere." }));
+            return (item, upcoming, subject, intro, this.Invalid("intro", $"Mesajul de început poate avea cel mult {IntroMaxLength} de caractere."));
         if (subject.Contains('\n') || subject.Contains('\r'))
-            return (item, upcoming, subject, intro, BadRequest(new { message = "Subiectul trebuie să fie pe un singur rând." }));
+            return (item, upcoming, subject, intro, this.Invalid("subject", "Subiectul trebuie să fie pe un singur rând."));
 
         return (item, upcoming, subject, intro, null);
     }

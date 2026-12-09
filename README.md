@@ -31,13 +31,23 @@ dotnet user-secrets init
 dotnet user-secrets set "Admin:Password" "<your password>"
 ```
 
-The admin API is also usable directly: `POST /api/admin/login` with `{ "email", "password" }` returns a token
-that is valid for 12 hours, sent as `Authorization: Bearer <token>`:
+The admin API is also usable directly: `POST /api/admin/sessions` with `{ "email", "password" }` creates a
+session whose token is valid for 12 hours, sent as `Authorization: Bearer <token>`:
 
 ```bash
-TOKEN=$(curl -s -X POST http://localhost:5197/api/admin/login -H "Content-Type: application/json" \
+TOKEN=$(curl -s -X POST http://localhost:5197/api/admin/sessions -H "Content-Type: application/json" \
   -d '{"email":"asociatiainfomatebv@gmail.com","password":"<your password>"}' | jq -r .token)
 curl -H "Authorization: Bearer $TOKEN" http://localhost:5197/api/admin/messages
+```
+
+**API conventions.** Page URLs are Romanian (`/evenimente`, `/evenimente/12`); API URLs are English
+(`/api/events`). Every API error is `application/problem+json` with a stable `code`. The rules every endpoint
+follows are in [docs/api/REST-API-Audit-and-Fix-Plan.md](docs/api/REST-API-Audit-and-Fix-Plan.md) (section 3),
+the theory behind them in [docs/api/REST-API-Principles.md](docs/api/REST-API-Principles.md), and the
+contract in [docs/api/openapi.json](docs/api/openapi.json). Check a running backend against it with:
+
+```bash
+BASE_URL=http://localhost:5197 ADMIN_EMAIL=... ADMIN_PASSWORD=... node qa/api-contract-test.mjs
 ```
 
 ---

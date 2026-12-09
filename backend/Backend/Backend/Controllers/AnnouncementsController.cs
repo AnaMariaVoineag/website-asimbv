@@ -13,7 +13,7 @@ public record AnnouncementDto(string Id, string Url, string StartDate, string En
 /// needs new dates there; no code change.
 /// </summary>
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/announcements")]
 public class AnnouncementsController : ControllerBase
 {
     private const string DateFormat = "yyyy-MM-dd";

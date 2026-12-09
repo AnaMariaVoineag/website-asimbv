@@ -1,3 +1,4 @@
+using Backend.Api;
 using Backend.Data;
 using Backend.Models;
 using Backend.Security;
@@ -22,20 +23,26 @@ public class AdminMessagesController : ControllerBase
         _context = context;
     }
 
-    // GET api/admin/messages?status=inbox|unread|archived|all&search=...
+    private static readonly string[] Statuses = ["inbox", "unread", "archived", "all"];
+
+    // GET api/admin/messages?status=inbox|unread|archived|all&search=...  (status defaults to inbox)
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ContactMessage>>> GetMessages(
         [FromQuery] string? status,
         [FromQuery] string? search)
     {
+        var filter = string.IsNullOrWhiteSpace(status) ? "inbox" : status.Trim().ToLowerInvariant();
+        if (!Statuses.Contains(filter))
+            return this.Invalid("status", $"Statusul trebuie să fie unul dintre: {string.Join(", ", Statuses)}.");
+
         IQueryable<ContactMessage> query = _context.ContactMessages.AsNoTracking();
 
-        query = (status ?? "inbox").ToLowerInvariant() switch
+        query = filter switch
         {
             "archived" => query.Where(m => m.IsArchived),
             "unread"   => query.Where(m => !m.IsRead && !m.IsArchived),
             "all"      => query,
-            _          => query.Where(m => !m.IsArchived),
+            _          => query.Where(m => !m.IsArchived), // inbox
         };
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -57,10 +64,10 @@ public class AdminMessagesController : ControllerBase
     {
         var message = await _context.ContactMessages.FindAsync(id);
         if (message is null)
-            return NotFound(new { message = "Mesajul nu mai există." });
+            return this.NotFoundProblem("Mesajul nu mai există.");
 
         if (request.Notes is not null && request.Notes.Trim().Length > ContactMessage.NotesMaxLength)
-            return BadRequest(new { message = $"Notițele pot avea cel mult {ContactMessage.NotesMaxLength} de caractere." });
+            return this.Invalid("notes", $"Notițele pot avea cel mult {ContactMessage.NotesMaxLength} de caractere.");
 
         if (request.IsRead is bool isRead) message.IsRead = isRead;
         if (request.IsArchived is bool isArchived) message.IsArchived = isArchived;
@@ -75,6 +82,6 @@ public class AdminMessagesController : ControllerBase
     public async Task<IActionResult> DeleteMessage(int id)
     {
         var deleted = await _context.ContactMessages.Where(m => m.Id == id).ExecuteDeleteAsync();
-        return deleted == 0 ? NotFound(new { message = "Mesajul nu mai există." }) : NoContent();
+        return deleted == 0 ? this.NotFoundProblem("Mesajul nu mai există.") : NoContent();
     }
 }

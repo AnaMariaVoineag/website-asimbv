@@ -343,3 +343,6 @@ _poze_originale/
 comanda-ssh.txt
 
 Claude outputs/
+REST-API-Audit-and-Fix-Plan.md
+REST-API-Principles.md
+.claude-tmp/*

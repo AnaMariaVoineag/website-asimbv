@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Backend.Api;
 using Backend.Data;
 using Backend.Models;
 using Backend.Security;
@@ -104,7 +105,7 @@ public class AdminEventsController : ControllerBase
     {
         var item = await _context.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
         if (item is null)
-            return NotFound(new { message = "Evenimentul nu mai există." });
+            return this.NotFoundProblem("Evenimentul nu mai există.");
 
         return await ToDtoAsync(item);
     }
@@ -113,9 +114,9 @@ public class AdminEventsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<AdminEventDto>> CreateEvent([FromBody] EventInput input)
     {
-        var error = await ValidateAsync(input);
-        if (error is not null)
-            return BadRequest(new { message = error });
+        var errors = await ValidateAsync(input);
+        if (!errors.IsEmpty)
+            return this.Invalid(errors);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -127,7 +128,7 @@ public class AdminEventsController : ControllerBase
         await ReplacePartnersAsync(item.Id, input.Partners);
         await transaction.CommitAsync();
 
-        return StatusCode(StatusCodes.Status201Created, await ToDtoAsync(item));
+        return CreatedAtAction(nameof(GetEvent), new { id = item.Id }, await ToDtoAsync(item));
     }
 
     // PUT api/admin/events/5
@@ -136,11 +137,11 @@ public class AdminEventsController : ControllerBase
     {
         var item = await _context.Events.FindAsync(id);
         if (item is null)
-            return NotFound(new { message = "Evenimentul nu mai există." });
+            return this.NotFoundProblem("Evenimentul nu mai există.");
 
-        var error = await ValidateAsync(input);
-        if (error is not null)
-            return BadRequest(new { message = error });
+        var errors = await ValidateAsync(input);
+        if (!errors.IsEmpty)
+            return this.Invalid(errors);
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -164,7 +165,7 @@ public class AdminEventsController : ControllerBase
         var deleted = await _context.Events.Where(e => e.Id == id).ExecuteDeleteAsync();
 
         await transaction.CommitAsync();
-        return deleted == 0 ? NotFound(new { message = "Evenimentul nu mai există." }) : NoContent();
+        return deleted == 0 ? this.NotFoundProblem("Evenimentul nu mai există.") : NoContent();
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -182,53 +183,44 @@ public class AdminEventsController : ControllerBase
         }
     }
 
-    private async Task<string?> ValidateAsync(EventInput input)
+    private async Task<ValidationErrors> ValidateAsync(EventInput input)
     {
-        if (string.IsNullOrWhiteSpace(input.Title))
-            return "Titlul este obligatoriu.";
-        if (AdminValidation.LengthOf(input.Title) > TitleMaxLength || AdminValidation.LengthOf(input.TitleEn) > TitleMaxLength)
-            return $"Titlul poate avea cel mult {TitleMaxLength} de caractere.";
-
-        if (string.IsNullOrWhiteSpace(input.Date))
-            return "Data este obligatorie.";
-        if (AdminValidation.LengthOf(input.Date) > DateMaxLength)
-            return $"Data poate avea cel mult {DateMaxLength} de caractere.";
-
-        if (input.Category is null || !Categories.Contains(input.Category))
-            return "Categoria selectată nu este validă.";
-
-        if (string.IsNullOrWhiteSpace(input.Description))
-            return "Descrierea scurtă este obligatorie.";
-        if (AdminValidation.LengthOf(input.Description) > DescriptionMaxLength || AdminValidation.LengthOf(input.DescriptionEn) > DescriptionMaxLength)
-            return $"Descrierea scurtă poate avea cel mult {DescriptionMaxLength} de caractere.";
-
-        if (AdminValidation.LengthOf(input.LongDescription) > LongDescriptionMaxLength || AdminValidation.LengthOf(input.LongDescriptionEn) > LongDescriptionMaxLength)
-            return $"Descrierea completă poate avea cel mult {LongDescriptionMaxLength} de caractere.";
-
-        if (!string.IsNullOrWhiteSpace(input.FormUrl) && !AdminValidation.IsHttpUrl(input.FormUrl))
-            return "Linkul de înscriere trebuie să fie o adresă completă (https://...).";
+        var errors = new ValidationErrors()
+            .AddIf(string.IsNullOrWhiteSpace(input.Title), "title", "Titlul este obligatoriu.")
+            .AddIf(AdminValidation.LengthOf(input.Title) > TitleMaxLength, "title", $"Titlul poate avea cel mult {TitleMaxLength} de caractere.")
+            .AddIf(AdminValidation.LengthOf(input.TitleEn) > TitleMaxLength, "titleEn", $"Titlul poate avea cel mult {TitleMaxLength} de caractere.")
+            .AddIf(string.IsNullOrWhiteSpace(input.Date), "date", "Data este obligatorie.")
+            .AddIf(AdminValidation.LengthOf(input.Date) > DateMaxLength, "date", $"Data poate avea cel mult {DateMaxLength} de caractere.")
+            .AddIf(input.Category is null || !Categories.Contains(input.Category), "category", "Categoria selectată nu este validă.")
+            .AddIf(string.IsNullOrWhiteSpace(input.Description), "description", "Descrierea scurtă este obligatorie.")
+            .AddIf(AdminValidation.LengthOf(input.Description) > DescriptionMaxLength, "description", $"Descrierea scurtă poate avea cel mult {DescriptionMaxLength} de caractere.")
+            .AddIf(AdminValidation.LengthOf(input.DescriptionEn) > DescriptionMaxLength, "descriptionEn", $"Descrierea scurtă poate avea cel mult {DescriptionMaxLength} de caractere.")
+            .AddIf(AdminValidation.LengthOf(input.LongDescription) > LongDescriptionMaxLength, "longDescription", $"Descrierea completă poate avea cel mult {LongDescriptionMaxLength} de caractere.")
+            .AddIf(AdminValidation.LengthOf(input.LongDescriptionEn) > LongDescriptionMaxLength, "longDescriptionEn", $"Descrierea completă poate avea cel mult {LongDescriptionMaxLength} de caractere.")
+            .AddIf(!string.IsNullOrWhiteSpace(input.FormUrl) && !AdminValidation.IsHttpUrl(input.FormUrl), "formUrl", "Linkul de înscriere trebuie să fie o adresă completă (https://...).");
 
         var images = input.Images ?? [];
-        if (images.Count > MaxImages)
-            return $"Un eveniment poate avea cel mult {MaxImages} de imagini.";
-        if (images.Any(image => !AdminValidation.IsAssetPath(image)))
-            return "Una dintre imagini are o adresă invalidă.";
+        errors
+            .AddIf(images.Count > MaxImages, "images", $"Un eveniment poate avea cel mult {MaxImages} de imagini.")
+            .AddIf(images.Any(image => !AdminValidation.IsAssetPath(image)), "images", "Una dintre imagini are o adresă invalidă.");
 
         var links = input.Partners ?? [];
-        if (links.Select(l => l.PartnerId).Distinct().Count() != links.Count)
-            return "Un partener apare de mai multe ori la acest eveniment.";
-        if (links.Any(l => string.IsNullOrWhiteSpace(l.Role) || l.Role.Trim().Length > RoleMaxLength))
-            return $"Fiecare partener are nevoie de un rol (cel mult {RoleMaxLength} de caractere).";
+        errors.AddIf(links.Select(l => l.PartnerId).Distinct().Count() != links.Count, "partners", "Un partener apare de mai multe ori la acest eveniment.");
+        for (var i = 0; i < links.Count; i++)
+        {
+            var role = links[i].Role;
+            errors.AddIf(string.IsNullOrWhiteSpace(role) || role.Trim().Length > RoleMaxLength, $"partners[{i}].role",
+                $"Fiecare partener are nevoie de un rol (cel mult {RoleMaxLength} de caractere).");
+        }
 
         if (links.Count > 0)
         {
-            var ids = links.Select(l => l.PartnerId).ToList();
+            var ids = links.Select(l => l.PartnerId).Distinct().ToList();
             var found = await _context.Partners.CountAsync(p => ids.Contains(p.Id));
-            if (found != ids.Count)
-                return "Unul dintre partenerii selectați nu mai există.";
+            errors.AddIf(found != ids.Count, "partners", "Unul dintre partenerii selectați nu mai există.");
         }
 
-        return null;
+        return errors;
     }
 
     // Only called after ValidateAsync succeeded, so the required fields are present.

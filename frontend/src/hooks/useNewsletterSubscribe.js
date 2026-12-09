@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
+import { ApiError } from '../services/api';
 import { subscribe } from '../services/newsletterService';
+import { errorText } from '../utils/errorText';
 import { useI18n } from '../context/I18nContext';
 
 /**
@@ -21,20 +23,17 @@ export const useNewsletterSubscribe = () => {
     setStatus(null);
 
     try {
-      const response = await subscribe({ email: email.trim(), name: name.trim() });
-      const data = await response.json();
-
-      if (response.ok) {
-        setStatus({ type: 'success', text: lang === 'ro' ? data.message : t('footer.subscribed') });
-        return true;
-      }
-      if (response.status === 409) {
-        setStatus({ type: 'duplicate', text: lang === 'ro' ? data.message : t('footer.duplicate') });
+      const { reactivated } = await subscribe({ email: email.trim(), name: name.trim() });
+      setStatus({ type: 'success', text: t(reactivated ? 'footer.resubscribed' : 'footer.subscribed') });
+      return true;
+    } catch (error) {
+      if (!(error instanceof ApiError)) {
+        setStatus({ type: 'error', text: t('footer.networkError') });
+      } else if (error.code === 'already_subscribed') {
+        setStatus({ type: 'duplicate', text: t('footer.duplicate') });
       } else {
-        setStatus({ type: 'error', text: (lang === 'ro' && data.message) || t('footer.subscribeError') });
+        setStatus({ type: 'error', text: errorText(error, t, lang, 'footer.subscribeError') });
       }
-    } catch {
-      setStatus({ type: 'error', text: t('footer.networkError') });
     } finally {
       submitInFlight.current = false;
       setIsLoading(false);

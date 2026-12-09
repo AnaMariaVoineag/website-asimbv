@@ -15,6 +15,8 @@ namespace Backend.Security;
 public sealed class AdminAuth
 {
     public const int MinPasswordLength = 12;
+    /// <summary>WWW-Authenticate value sent with every 401 of the admin API.</summary>
+    public const string WwwAuthenticate = "Bearer realm=\"asimbv-admin\"";
     public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(12);
 
     private readonly IConfiguration _config;

@@ -1,76 +1,79 @@
 using System.Net;
+using Backend.Api;
 using Backend.Data;
 using Backend.Models;
-using Backend.Security;
 using Backend.Services;
 using Backend.Validation;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Controllers;
 
+/// <summary>Body of POST api/contact-messages: only the fields a visitor fills in.</summary>
+public record ContactMessageInput(string? Name, string? Email, string? Subject, string? Message);
+
+/// <summary>
+/// Messages sent from the contact form. Visitors can only create them; the team reads and manages them
+/// in the dashboard (api/admin/messages).
+/// </summary>
 [ApiController]
-[Route("api/[controller]")]
-public class ContactController : ControllerBase
+[Route("api/contact-messages")]
+public class ContactMessagesController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IEmailService _email;
     private readonly RecentSubmissions _recentSubmissions;
 
-    public ContactController(AppDbContext context, IEmailService email, RecentSubmissions recentSubmissions)
+    public ContactMessagesController(AppDbContext context, IEmailService email, RecentSubmissions recentSubmissions)
     {
         _context = context;
         _email   = email;
         _recentSubmissions = recentSubmissions;
     }
 
-    private OkObjectResult MessageReceived() => Ok(new
-    {
-        success = true,
-        message = "Mesajul tău a fost transmis cu succes! Te vom contacta în cel mai scurt timp."
-    });
-
-    // POST: api/contact
+    // POST api/contact-messages -> 202 Accepted: stored and forwarded to the team (it can't be read back).
+    // An identical repeat within a few minutes gets the same 202 without being stored or emailed again.
     [HttpPost]
+    [HttpPost("/api/contact")]
+    [DeprecatedAlias("/api/contact", "/api/contact-messages")]
     [RequestSizeLimit(64 * 1024)]
-    public async Task<IActionResult> SubmitMessage([FromBody] ContactMessage message)
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<IActionResult> Create([FromBody] ContactMessageInput input)
     {
-        if (string.IsNullOrWhiteSpace(message.Name)    ||
-            string.IsNullOrWhiteSpace(message.Email)   ||
-            string.IsNullOrWhiteSpace(message.Subject) ||
-            string.IsNullOrWhiteSpace(message.Message))
-        {
-            return BadRequest(new { message = "Toate câmpurile sunt obligatorii." });
-        }
+        var name = input.Name?.Trim() ?? "";
+        var email = input.Email?.Trim() ?? "";
+        var subject = input.Subject ?? "";
+        var text = input.Message ?? "";
 
-        if (message.Name.Length > ContactMessage.NameMaxLength)
-            return BadRequest(new { message = $"Numele poate avea cel mult {ContactMessage.NameMaxLength} de caractere." });
+        var errors = new ValidationErrors()
+            .AddIf(name.Length == 0, "name", "Numele este obligatoriu.")
+            .AddIf(name.Length > ContactMessage.NameMaxLength, "name",
+                $"Numele poate avea cel mult {ContactMessage.NameMaxLength} de caractere.")
+            .AddIf(email.Length == 0, "email", "Adresa de email este obligatorie.")
+            .AddIf(email.Length > ContactMessage.EmailMaxLength, "email",
+                $"Adresa de email poate avea cel mult {ContactMessage.EmailMaxLength} de caractere.");
+        if (!errors.Has("email"))
+            errors.AddIf(!EmailFormat.IsValid(email), "email", "Adresa de email nu este validă.");
+        errors
+            .AddIf(!ContactMessage.AllowedSubjects.Contains(subject), "subject", "Subiectul selectat nu este valid.")
+            .AddIf(string.IsNullOrWhiteSpace(text), "message", "Mesajul este obligatoriu.")
+            .AddIf(text.Length > ContactMessage.MessageMaxLength, "message",
+                $"Mesajul poate avea cel mult {ContactMessage.MessageMaxLength} de caractere.");
+        if (!errors.IsEmpty)
+            return this.Invalid(errors);
 
-        message.Email = message.Email.Trim();
-
-        if (message.Email.Length > ContactMessage.EmailMaxLength)
-            return BadRequest(new { message = $"Adresa de email poate avea cel mult {ContactMessage.EmailMaxLength} de caractere." });
-
-        if (!EmailFormat.IsValid(message.Email))
-            return BadRequest(new { message = "Adresa de email nu este validă." });
-
-        if (!ContactMessage.AllowedSubjects.Contains(message.Subject))
-            return BadRequest(new { message = "Subiectul selectat nu este valid." });
-
-        if (message.Message.Length > ContactMessage.MessageMaxLength)
-            return BadRequest(new { message = $"Mesajul poate avea cel mult {ContactMessage.MessageMaxLength} de caractere." });
-
-        // An identical repeat is answered like the original, without storing or emailing it again.
-        var submissionKey = RecentSubmissions.KeyFor(message.Email.ToLowerInvariant(), message.Subject, message.Message);
+        var submissionKey = RecentSubmissions.KeyFor(email.ToLowerInvariant(), subject, text);
         if (!_recentSubmissions.TryRegister(submissionKey))
-            return MessageReceived();
+            return Accepted();
 
-        // Only the form fields come from the visitor; id and admin-managed fields are always reset.
-        message.Id = 0;
-        message.IsRead = false;
-        message.IsArchived = false;
-        message.Notes = null;
-        message.CreatedAt = DateTime.UtcNow;
+        var message = new ContactMessage
+        {
+            Name = name,
+            Email = email,
+            Subject = subject,
+            Message = text,
+            CreatedAt = DateTime.UtcNow,
+        };
         _context.ContactMessages.Add(message);
         try
         {
@@ -122,16 +125,8 @@ public class ContactController : ControllerBase
             subject:  $"[Contact ASIMBV] {message.Subject} — de la {message.Name}",
             htmlBody: notifHtml);
 
-        return MessageReceived();
+        return Accepted();
     }
 
-    // GET: api/contact (admin only: requires a dashboard session, see AdminAuth)
-    [RequireAdmin]
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<ContactMessage>>> GetMessages()
-    {
-        return await _context.ContactMessages
-            .OrderByDescending(m => m.CreatedAt)
-            .ToListAsync();
-    }
+    // Reading messages: GET api/admin/messages (Controllers/Admin/AdminMessagesController.cs).
 }

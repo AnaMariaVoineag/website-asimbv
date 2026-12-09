@@ -1,8 +1,18 @@
 {
   "info": {
-    "name": "ASIMBv API - manual QA",
-    "description": "Manual QA of the ASIMBv backend. Set `baseUrl` (default http://localhost:5197) and `adminKey` (the ADMIN_API_KEY from .env; it is intentionally NOT stored in this file).\n\nAll mock data uses the reserved domain @qa-asimbv.invalid and the title \"QA MOCK EVENT\", and the run removes what it creates (the mock event via DELETE; contact messages and subscribers have no delete endpoint, so remove rows with email LIKE '%@qa-asimbv.invalid' in the database afterwards).\n\nDifferences from the original test plan, based on the code:\n- /auth/register, /auth/login and token expiry do not exist (no user accounts or JWT). Admin routes use the X-Admin-Key header, and a missing/wrong key returns 401, not 403.\n- Newsletter has no confirm step. A successful subscribe returns 200 (not 201) and a duplicate returns 409. The unsubscribe token is the only token.\nThe \"NOT IMPLEMENTED\" requests expect 404 so they start failing when those features are added, as a reminder to write real tests.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "ASIMBv API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from docs/api/openapi.json. Run 'POST /api/admin/sessions' first: it stores the token in {{adminToken}}, used by every admin request (Authorization: Bearer).\n\nEvery error is application/problem+json with a stable \"code\" (see docs/api/REST-API-Audit-and-Fix-Plan.md). Automated checks of every status code: qa/api-contract-test.mjs.\n\nUse a local or test backend. Mock data uses @qa-asimbv.invalid / \"QA MOCK EVENT\"; delete it with the DELETE admin requests."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{adminToken}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
     {
@@ -10,67 +20,54 @@
       "value": "http://localhost:5197"
     },
     {
-      "key": "adminKey",
+      "key": "adminEmail",
       "value": ""
     },
     {
-      "key": "qaEventId",
+      "key": "adminPassword",
       "value": ""
     },
     {
-      "key": "qaUnsubToken",
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "1"
+    },
+    {
+      "key": "unsubscribeToken",
       "value": ""
     }
   ],
   "item": [
     {
-      "name": "Auth (NOT IMPLEMENTED)",
+      "name": "Public",
       "item": [
         {
-          "name": "POST /api/auth/register - endpoint does not exist",
+          "name": "GET /api/announcements/active",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
+              "raw": "{{baseUrl}}/api/announcements/active",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "auth",
-                "register"
+                "announcements",
+                "active"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"qa-user@qa-asimbv.invalid\",\n  \"password\": \"Qa-Mock-Pass-1\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Not implemented: 404\", () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ]
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Documented responses: 200"
+          }
         },
         {
-          "name": "POST /api/auth/login - endpoint does not exist",
+          "name": "POST /api/contact-messages",
           "request": {
             "method": "POST",
             "header": [
@@ -80,45 +77,27 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
+              "raw": "{{baseUrl}}/api/contact-messages",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "auth",
-                "login"
+                "contact-messages"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"qa-user@qa-asimbv.invalid\",\n  \"password\": \"wrong\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Not implemented: 404\", () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Events",
-      "item": [
+              "raw": "{\n  \"name\": \"QA Tester\",\n  \"email\": \"qa@qa-asimbv.invalid\",\n  \"subject\": \"Altele\",\n  \"message\": \"Mesaj de test din colecția QA.\"\n}"
+            },
+            "description": "Documented responses: 202, 400"
+          }
+        },
         {
-          "name": "GET /api/events - list",
+          "name": "GET /api/events",
           "request": {
             "method": "GET",
             "header": [],
@@ -131,82 +110,60 @@
                 "api",
                 "events"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Body is a non-empty array\", () => { const b = pm.response.json(); pm.expect(b).to.be.an(\"array\").that.is.not.empty; });"
-                ]
-              }
-            }
-          ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Documented responses: 200, 400"
+          }
         },
         {
-          "name": "GET /api/events/1 - existing",
+          "name": "GET /api/events/{id}",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/events/1",
+              "raw": "{{baseUrl}}/api/events/{{id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "events",
-                "1"
+                "{{id}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Has id 1\", () => pm.expect(pm.response.json().id).to.eql(1));"
-                ]
-              }
-            }
-          ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Documented responses: 200, 404"
+          }
         },
         {
-          "name": "GET /api/events/999999 - missing",
+          "name": "GET /api/events/{id}/partners",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/events/999999",
+              "raw": "{{baseUrl}}/api/events/{{id}}/partners",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "events",
-                "999999"
+                "{{id}}",
+                "partners"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Documented responses: 200, 404"
+          }
         },
         {
-          "name": "POST /api/events - no key",
+          "name": "POST /api/newsletter/subscriptions",
           "request": {
             "method": "POST",
             "header": [
@@ -216,742 +173,536 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/events",
+              "raw": "{{baseUrl}}/api/newsletter/subscriptions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "events"
+                "newsletter",
+                "subscriptions"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Date\": \"1 Ianuarie 2099\",\n  \"Title\": \"QA MOCK EVENT - safe to delete\",\n  \"Description\": \"Mock event created by the QA collection.\",\n  \"LongDescription\": \"Mock event created by the QA collection. Deleted at the end of the run.\",\n  \"Category\": \"Social\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 401 (no admin key)\", () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST /api/events - wrong key",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "X-Admin-Key",
-                "value": "qa-wrong-key"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/events",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "events"
-              ]
+              "raw": "{\n  \"email\": \"qa@qa-asimbv.invalid\",\n  \"name\": \"QA\"\n}"
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"Date\": \"1 Ianuarie 2099\",\n  \"Title\": \"QA MOCK EVENT - safe to delete\",\n  \"Description\": \"Mock event created by the QA collection.\",\n  \"LongDescription\": \"Mock event created by the QA collection. Deleted at the end of the run.\",\n  \"Category\": \"Social\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 401 (wrong admin key)\", () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ]
+            "description": "Documented responses: 200, 201, 400, 409"
+          }
         },
         {
-          "name": "POST /api/events - admin key (creates mock event)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "X-Admin-Key",
-                "value": "{{adminKey}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/events",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "events"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"Date\": \"1 Ianuarie 2099\",\n  \"Title\": \"QA MOCK EVENT - safe to delete\",\n  \"Description\": \"Mock event created by the QA collection.\",\n  \"LongDescription\": \"Mock event created by the QA collection. Deleted at the end of the run.\",\n  \"Category\": \"Social\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
-                  "const b = pm.response.json();",
-                  "pm.test(\"Returns the created event\", () => { pm.expect(b.id).to.be.a(\"number\"); pm.expect(b.title).to.eql(\"QA MOCK EVENT - safe to delete\"); });",
-                  "pm.collectionVariables.set(\"qaEventId\", b.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /api/events/{{qaEventId}} - created event",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/events/{{qaEventId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "events",
-                "{{qaEventId}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "DELETE /api/events/{{qaEventId}} - no key",
+          "name": "DELETE /api/newsletter/subscriptions/{token}",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/events/{{qaEventId}}",
+              "raw": "{{baseUrl}}/api/newsletter/subscriptions/{{unsubscribeToken}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "events",
-                "{{qaEventId}}"
+                "newsletter",
+                "subscriptions",
+                "{{unsubscribeToken}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 401 (no admin key)\", () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Documented responses: 204, 404"
+          }
         },
         {
-          "name": "DELETE /api/events/{{qaEventId}} - cleanup",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "X-Admin-Key",
-                "value": "{{adminKey}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/events/{{qaEventId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "events",
-                "{{qaEventId}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /api/events/{{qaEventId}} - gone after delete",
+          "name": "GET /api/partners",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/events/{{qaEventId}}",
+              "raw": "{{baseUrl}}/api/partners",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "events",
-                "{{qaEventId}}"
+                "partners"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Documented responses: 200"
+          }
         }
       ]
     },
     {
-      "name": "Contact",
+      "name": "Admin",
       "item": [
         {
-          "name": "POST /api/contact - valid",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/contact",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "contact"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"QA Mock User\",\n  \"email\": \"qa-contact@qa-asimbv.invalid\",\n  \"subject\": \"Întrebare generală\",\n  \"message\": \"Mock message from the QA collection.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"success is true\", () => pm.expect(pm.response.json().success).to.be.true);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST /api/contact - invalid email",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/contact",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "contact"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"QA Mock User\",\n  \"email\": \"not-an-email\",\n  \"subject\": \"Întrebare generală\",\n  \"message\": \"Mock message.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST /api/contact - missing required fields",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/contact",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "contact"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"QA Mock User\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST /api/contact - subject not in the allowed list",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/contact",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "contact"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"QA Mock User\",\n  \"email\": \"qa-contact@qa-asimbv.invalid\",\n  \"subject\": \"Nu exista\",\n  \"message\": \"Mock message.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /api/contact - no key",
+          "name": "GET /api/admin/stats",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/contact",
+              "raw": "{{baseUrl}}/api/admin/stats",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "contact"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /api/contact - admin key",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-Admin-Key",
-                "value": "{{adminKey}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/contact",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "contact"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Contains the mock message\", () => pm.expect(pm.response.json().some(m => m.email === \"qa-contact@qa-asimbv.invalid\")).to.be.true);"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Newsletter",
-      "item": [
-        {
-          "name": "POST /api/newsletter/subscribe - new",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/newsletter/subscribe",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "newsletter",
-                "subscribe"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"qa-subscriber@qa-asimbv.invalid\",\n  \"name\": \"QA Mock Subscriber\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200 (this API returns 200, not 201)\", () => pm.response.to.have.status(200));",
-                  "const b = pm.response.json();",
-                  "pm.test(\"Returns an unsubscribe token\", () => pm.expect(b.unsubscribeToken).to.be.a(\"string\").that.is.not.empty);",
-                  "pm.collectionVariables.set(\"qaUnsubToken\", b.unsubscribeToken);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST /api/newsletter/subscribe - duplicate",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/newsletter/subscribe",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "newsletter",
-                "subscribe"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"qa-subscriber@qa-asimbv.invalid\",\n  \"name\": \"QA Mock Subscriber\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "POST /api/newsletter/subscribe - invalid email",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/newsletter/subscribe",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "newsletter",
-                "subscribe"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"nope\",\n  \"name\": \"QA Mock Subscriber\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /api/newsletter/subscribers - no key",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/newsletter/subscribers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "newsletter",
-                "subscribers"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /api/newsletter/subscribers - admin key",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-Admin-Key",
-                "value": "{{adminKey}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/newsletter/subscribers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "newsletter",
-                "subscribers"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Contains the mock subscriber\", () => pm.expect(pm.response.json().subscribers.some(s => s.email === \"qa-subscriber@qa-asimbv.invalid\")).to.be.true);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "GET /api/newsletter/stats",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/newsletter/stats",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "newsletter",
+                "admin",
                 "stats"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Has counts\", () => pm.expect(pm.response.json()).to.have.keys(\"total\", \"active\", \"unsubscribed\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Documented responses: 200"
+          }
         },
         {
-          "name": "GET /api/newsletter/confirm - NOT IMPLEMENTED",
+          "name": "GET /api/admin/events",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/newsletter/confirm?token=anything",
+              "raw": "{{baseUrl}}/api/admin/events",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "newsletter",
-                "confirm"
-              ],
-              "query": [
-                {
-                  "key": "token",
-                  "value": "anything"
-                }
+                "admin",
+                "events"
               ]
-            }
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "POST /api/admin/events",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA MOCK EVENT\",\n  \"date\": \"1 ianuarie 2099\",\n  \"category\": \"Workshop\",\n  \"description\": \"Creat din colecția QA.\",\n  \"images\": [],\n  \"partners\": []\n}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "GET /api/admin/events/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "events",
+                "{{id}}"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "PUT /api/admin/events/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "events",
+                "{{id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA MOCK EVENT (editat)\",\n  \"date\": \"1 ianuarie 2099\",\n  \"category\": \"Workshop\",\n  \"description\": \"Creat din colecția QA.\",\n  \"images\": [],\n  \"partners\": []\n}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "DELETE /api/admin/events/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "events",
+                "{{id}}"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "GET /api/admin/messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "messages"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "PATCH /api/admin/messages/{id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/messages/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "messages",
+                "{{id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isRead\": true\n}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "DELETE /api/admin/messages/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/messages/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "messages",
+                "{{id}}"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "POST /api/admin/newsletter/events/{id}/preview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/newsletter/events/{{id}}/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "newsletter",
+                "events",
+                "{{id}}",
+                "preview"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "POST /api/admin/newsletter/events/{id}/test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/newsletter/events/{{id}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "newsletter",
+                "events",
+                "{{id}}",
+                "test"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "POST /api/admin/newsletter/events/{id}/send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/newsletter/events/{{id}}/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "newsletter",
+                "events",
+                "{{id}}",
+                "send"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "GET /api/admin/newsletter/status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/newsletter/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "newsletter",
+                "status"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "GET /api/admin/partners",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/partners",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "partners"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "POST /api/admin/partners",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/partners",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "partners"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Partner\",\n  \"type\": null,\n  \"displayOrder\": 999\n}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "GET /api/admin/partners/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/partners/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "partners",
+                "{{id}}"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "PUT /api/admin/partners/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/partners/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "partners",
+                "{{id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Partner (editat)\",\n  \"type\": null,\n  \"displayOrder\": 999\n}"
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "DELETE /api/admin/partners/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/partners/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "partners",
+                "{{id}}"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "POST /api/admin/sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "sessions"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "description": "Documented responses: 201, 401, 429, 503"
           },
           "event": [
             {
@@ -959,82 +710,100 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Not implemented: 404\", () => pm.response.to.have.status(404));"
+                  "if (pm.response.code === 201) pm.collectionVariables.set('adminToken', pm.response.json().token);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "DELETE /api/newsletter/unsubscribe - invalid token",
+          "name": "GET /api/admin/sessions/current",
           "request": {
-            "method": "DELETE",
+            "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/newsletter/unsubscribe?token=qa-invalid-token",
+              "raw": "{{baseUrl}}/api/admin/sessions/current",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "newsletter",
-                "unsubscribe"
-              ],
-              "query": [
-                {
-                  "key": "token",
-                  "value": "qa-invalid-token"
-                }
+                "admin",
+                "sessions",
+                "current"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"404 comes from the endpoint, not a missing route\", () => pm.expect(pm.response.json().message).to.be.a(\"string\").that.is.not.empty);"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Documented responses: 200"
+          }
         },
         {
-          "name": "DELETE /api/newsletter/unsubscribe - valid token",
+          "name": "GET /api/admin/subscribers",
           "request": {
-            "method": "DELETE",
+            "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/newsletter/unsubscribe?token={{qaUnsubToken}}",
+              "raw": "{{baseUrl}}/api/admin/subscribers",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "newsletter",
-                "unsubscribe"
+                "admin",
+                "subscribers"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "DELETE /api/admin/subscribers/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/subscribers/{{id}}",
+              "host": [
+                "{{baseUrl}}"
               ],
-              "query": [
+              "path": [
+                "api",
+                "admin",
+                "subscribers",
+                "{{id}}"
+              ]
+            },
+            "description": "Documented responses: 200"
+          }
+        },
+        {
+          "name": "POST /api/admin/uploads/{folder}",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/uploads/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "uploads",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
                 {
-                  "key": "token",
-                  "value": "{{qaUnsubToken}}"
+                  "key": "file",
+                  "type": "file",
+                  "src": []
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Documented responses: 201, 404, 413, 415"
+          }
         }
       ]
     }

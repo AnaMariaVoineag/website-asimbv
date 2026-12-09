@@ -2,7 +2,9 @@ import { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CONTACT_FIELDS, SUBJECT_PRESETS } from '../constants/contact';
 import { useI18n } from '../context/I18nContext';
+import { ApiError } from '../services/api';
 import { sendContactMessage } from '../services/contactService';
+import { errorText } from '../utils/errorText';
 import { validateContact } from '../utils/contactValidation';
 
 const emptyValues = () => Object.fromEntries(CONTACT_FIELDS.map((field) => [field, '']));
@@ -57,22 +59,16 @@ export const useContactForm = () => {
     setSubmitStatus(null);
 
     try {
-      const response = await sendContactMessage(values);
-
-      if (response.ok) {
-        setSubmitStatus({ type: 'success', text: t('contact.success') });
-        setValues(emptyValues());
-        setTouched(allTouched(false));
-      } else {
-        const errorData = await response.json().catch(() => ({}));
-        // Keep what the user typed so they can fix it or try again.
-        setSubmitStatus({
-          type: 'error',
-          text: (lang === 'ro' && errorData.message) || t('contact.sendFailed'),
-        });
-      }
-    } catch {
-      setSubmitStatus({ type: 'error', text: t('contact.networkError') });
+      await sendContactMessage(values);
+      setSubmitStatus({ type: 'success', text: t('contact.success') });
+      setValues(emptyValues());
+      setTouched(allTouched(false));
+    } catch (error) {
+      // Keep what the user typed so they can fix it or try again.
+      setSubmitStatus({
+        type: 'error',
+        text: error instanceof ApiError ? errorText(error, t, lang, 'contact.sendFailed') : t('contact.networkError'),
+      });
     } finally {
       submitInFlight.current = false;
       setIsSubmitting(false);

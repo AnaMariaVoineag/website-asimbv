@@ -15,7 +15,7 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		# Content-Security-Policy, REPORT-ONLY for now: the browser logs what it would block in the console
 		# ("[Report Only] Refused to ...") but blocks nothing. After a few days with no warnings on any page
-		# (home, /events, an event, /contact, /formular-230, /admin), rename the header to
+		# (home, /evenimente, an event, /contact, /formular-230, /admin), rename the header to
 		# Content-Security-Policy to enforce it. formular230.ro is the third-party script of the tax page.
 		Content-Security-Policy "default-src 'self'; script-src 'self' https://formular230.ro https://*.formular230.ro; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://formular230.ro https://*.formular230.ro; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://formular230.ro https://*.formular230.ro; frame-src https://formular230.ro https://*.formular230.ro; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
@@ -24,6 +24,14 @@
 	# www.asimbv.ro -> asimbv.ro
 	@www host www.asimbv.ro
 	redir @www https://asimbv.ro{uri} permanent
+
+	# Page URLs are Romanian. The English ones used until Dec 2026 are still linked from old newsletters,
+	# posts and search results: answer them with a permanent redirect (keeps the query string) so Google
+	# moves them to the new address. The API (/api/...) stays in English.
+	redir /events /evenimente{?query} permanent
+	@oldEventPage path_regexp oldEventPage ^/event-details/(\d+)/?$
+	redir @oldEventPage /evenimente/{re.oldEventPage.1}{?query} permanent
+	redir /privacy-policy /politica-de-confidentialitate permanent
 
 	# Backend: API and the images uploaded from the admin dashboard (/api/uploads/...).
 	handle /api/* {

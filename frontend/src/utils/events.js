@@ -18,10 +18,12 @@ export const parseRoDate = (text) => {
   return new Date(Number(match[3]), month, match[1] ? Number(match[1]) : 1).getTime();
 };
 
-export const parseImages = (imagesJson) => {
-  if (!imagesJson) return [];
+// The API sends a JSON array; older backends sent the array as a JSON string, still accepted.
+export const parseImages = (images) => {
+  if (Array.isArray(images)) return images.map(assetUrl);
+  if (!images) return [];
   try {
-    const parsed = JSON.parse(imagesJson);
+    const parsed = JSON.parse(images);
     return Array.isArray(parsed) ? parsed.map(assetUrl) : [];
   } catch {
     return [];

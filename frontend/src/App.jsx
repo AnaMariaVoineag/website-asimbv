@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 import PartnersBar, { PARTNERS_ANCHOR } from './components/PartnersBar/PartnersBar';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
-import { EVENT_DETAILS_PATTERN, ROUTES } from './constants/routes';
+import { EVENT_DETAILS_PATTERN, LEGACY_ROUTES, ROUTES } from './constants/routes';
 import MainPage from './pages/MainPage/MainPage';
 
 // The home page ships in the main bundle (most visits start there). Every other page is its own chunk,
@@ -36,6 +36,17 @@ const App = () => {
   return <PublicSite />;
 };
 
+// Old English page URL -> its Romanian replacement, keeping the query string (events filters) and hash.
+const LegacyRedirect = ({ to }) => {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: to, search, hash }} replace />;
+};
+
+const LegacyEventRedirect = () => {
+  const { id } = useParams();
+  return <LegacyRedirect to={ROUTES.eventDetails(id)} />;
+};
+
 const PublicSite = () => (
   <>
     <ScrollToTop />
@@ -55,6 +66,10 @@ const PublicSite = () => (
       <Route path={ROUTES.unsubscribe} element={<UnsubscribePage />} />
       {/* Short link to the university's teacher evaluation page (intranet.unitbv.ro). */}
       <Route path={ROUTES.feedback} element={<FeedbackRedirectPage />} />
+      {/* English URLs used until Dec 2026 (Caddy already answers them with a 301 in production). */}
+      <Route path={LEGACY_ROUTES.events} element={<LegacyRedirect to={ROUTES.events} />} />
+      <Route path={LEGACY_ROUTES.eventDetails} element={<LegacyEventRedirect />} />
+      <Route path={LEGACY_ROUTES.privacyPolicy} element={<LegacyRedirect to={ROUTES.privacyPolicy} />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
     </Suspense>

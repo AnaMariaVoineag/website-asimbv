@@ -30,11 +30,15 @@ export const forgetSession = () => {
   }
 };
 
+// Every API error is problem details: `message` is its Romanian `detail`, `code` its stable code
+// (Api/ProblemCodes.cs) and `fieldErrors` the invalid fields ({ title: ['...'], 'partners[0].role': [...] }).
 export class AdminApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, problem = null) {
     super(message);
     this.name = 'AdminApiError';
     this.status = status;
+    this.code = problem?.code ?? null;
+    this.fieldErrors = problem?.errors ?? {};
   }
 }
 
@@ -80,10 +84,10 @@ const call = async (path, { method = 'GET', body, form, anonymous = false } = {}
 
   if (response.status === 401) {
     if (!anonymous) unauthorizedHandler?.();
-    throw new AdminApiError(401, data?.message || 'Sesiunea a expirat. Autentifică-te din nou.');
+    throw new AdminApiError(401, data?.detail || 'Sesiunea a expirat. Autentifică-te din nou.', data);
   }
   if (!response.ok) {
-    throw new AdminApiError(response.status, data?.message || `Eroare server (${response.status}).`);
+    throw new AdminApiError(response.status, data?.detail || `Eroare server (${response.status}).`, data);
   }
   return data;
 };
@@ -91,8 +95,8 @@ const call = async (path, { method = 'GET', body, form, anonymous = false } = {}
 const json = (method, body) => ({ method, body });
 
 export const adminApi = {
-  // Resolves to { token, email, expiresAt }.
-  login: (email, password) => call('/admin/login', { method: 'POST', body: { email, password }, anonymous: true }),
+  // Signing in creates a session: resolves to { token, email, expiresAt }.
+  login: (email, password) => call('/admin/sessions', { method: 'POST', body: { email, password }, anonymous: true }),
   stats: () => call('/admin/stats'),
 
   messages: {
@@ -134,6 +138,6 @@ export const adminApi = {
   uploadImage: (file, folder) => {
     const form = new FormData();
     form.append('file', file);
-    return call(`/admin/uploads?folder=${encodeURIComponent(folder)}`, { method: 'POST', form });
+    return call(`/admin/uploads/${encodeURIComponent(folder)}`, { method: 'POST', form });
   },
 };

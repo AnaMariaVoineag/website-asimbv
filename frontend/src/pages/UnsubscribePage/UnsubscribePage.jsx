@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { useI18n } from '../../context/I18nContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { ApiError } from '../../services/api';
 import { unsubscribe } from '../../services/newsletterService';
 import './UnsubscribePage.css';
 
@@ -20,12 +21,11 @@ const UnsubscribePage = () => {
   const handleUnsubscribe = async () => {
     setStatus('loading');
     try {
-      const response = await unsubscribe(token);
-      if (response.ok) setStatus('done');
-      else if (response.status === 404 || response.status === 400) setStatus('invalid');
-      else setStatus('error');
-    } catch {
-      setStatus('error');
+      await unsubscribe(token);
+      setStatus('done');
+    } catch (error) {
+      const invalidLink = error instanceof ApiError && (error.code === 'not_found' || error.code === 'validation_failed');
+      setStatus(invalidLink ? 'invalid' : 'error');
     }
   };
 

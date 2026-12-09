@@ -1,3 +1,4 @@
+using Backend.Api;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -5,7 +6,7 @@ namespace Backend.Security;
 
 /// <summary>
 /// Restricts an endpoint to a signed-in admin: the request must carry "Authorization: Bearer &lt;token&gt;"
-/// with a session token from POST api/admin/login (see <see cref="AdminAuth"/>).
+/// with a session token from POST api/admin/sessions (see <see cref="AdminAuth"/>).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 public sealed class RequireAdminAttribute : Attribute, IAuthorizationFilter
@@ -22,7 +23,10 @@ public sealed class RequireAdminAttribute : Attribute, IAuthorizationFilter
         var auth = context.HttpContext.RequestServices.GetRequiredService<AdminAuth>();
         if (!auth.ValidateToken(token))
         {
-            context.Result = new UnauthorizedObjectResult(new { message = "Sesiunea a expirat. Autentifică-te din nou." });
+            // RFC 9110: a 401 must say how to authenticate.
+            context.HttpContext.Response.Headers.WWWAuthenticate = AdminAuth.WwwAuthenticate;
+            context.Result = Problems.Result(context.HttpContext, StatusCodes.Status401Unauthorized,
+                ProblemCodes.Unauthenticated, "Sesiunea a expirat. Autentifică-te din nou.");
         }
     }
 }

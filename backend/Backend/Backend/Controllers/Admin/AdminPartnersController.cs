@@ -1,3 +1,4 @@
+using Backend.Api;
 using Backend.Data;
 using Backend.Models;
 using Backend.Security;
@@ -46,20 +47,34 @@ public class AdminPartnersController : ControllerBase
         return partners.Select(p => ToDto(p, eventCounts.GetValueOrDefault(p.Id))).ToList();
     }
 
-    // POST api/admin/partners
+    // GET api/admin/partners/5
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<AdminPartnerDto>> GetPartner(int id)
+    {
+        var partner = await _context.Partners.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        if (partner is null)
+            return this.NotFoundProblem("Partenerul nu mai există.");
+
+        var eventCount = await _context.EventPartners.CountAsync(l => l.PartnerId == id);
+        return ToDto(partner, eventCount);
+    }
+
+    // POST api/admin/partners -> 201 + Location | 400 | 409 partner_name_taken
     [HttpPost]
     public async Task<ActionResult<AdminPartnerDto>> CreatePartner([FromBody] PartnerInput input)
     {
-        var error = await ValidateAsync(input, currentId: null);
-        if (error is not null)
-            return BadRequest(new { message = error });
+        var errors = Validate(input);
+        if (!errors.IsEmpty)
+            return this.Invalid(errors);
+        if (await NameTakenAsync(input.Name!, currentId: null))
+            return this.ConflictProblem(ProblemCodes.PartnerNameTaken, NameTakenMessage);
 
         var partner = new Partner();
         Apply(partner, input);
         _context.Partners.Add(partner);
         await _context.SaveChangesAsync();
 
-        return StatusCode(StatusCodes.Status201Created, ToDto(partner, 0));
+        return CreatedAtAction(nameof(GetPartner), new { id = partner.Id }, ToDto(partner, 0));
     }
 
     // PUT api/admin/partners/5
@@ -68,11 +83,13 @@ public class AdminPartnersController : ControllerBase
     {
         var partner = await _context.Partners.FindAsync(id);
         if (partner is null)
-            return NotFound(new { message = "Partenerul nu mai există." });
+            return this.NotFoundProblem("Partenerul nu mai există.");
 
-        var error = await ValidateAsync(input, currentId: id);
-        if (error is not null)
-            return BadRequest(new { message = error });
+        var errors = Validate(input);
+        if (!errors.IsEmpty)
+            return this.Invalid(errors);
+        if (await NameTakenAsync(input.Name!, currentId: id))
+            return this.ConflictProblem(ProblemCodes.PartnerNameTaken, NameTakenMessage);
 
         Apply(partner, input);
         await _context.SaveChangesAsync();
@@ -91,32 +108,25 @@ public class AdminPartnersController : ControllerBase
         var deleted = await _context.Partners.Where(p => p.Id == id).ExecuteDeleteAsync();
 
         await transaction.CommitAsync();
-        return deleted == 0 ? NotFound(new { message = "Partenerul nu mai există." }) : NoContent();
+        return deleted == 0 ? this.NotFoundProblem("Partenerul nu mai există.") : NoContent();
     }
 
-    private async Task<string?> ValidateAsync(PartnerInput input, int? currentId)
+    private const string NameTakenMessage = "Există deja un partener cu acest nume.";
+
+    private static ValidationErrors Validate(PartnerInput input) => new ValidationErrors()
+        .AddIf(string.IsNullOrWhiteSpace(input.Name), "name", "Numele este obligatoriu.")
+        .AddIf(AdminValidation.LengthOf(input.Name) > NameMaxLength, "name", $"Numele poate avea cel mult {NameMaxLength} de caractere.")
+        .AddIf(!string.IsNullOrEmpty(input.Type) && !Types.Contains(input.Type), "type", "Tipul selectat nu este valid.")
+        .AddIf(AdminValidation.LengthOf(input.Label) > LabelMaxLength, "label", $"Eticheta poate avea cel mult {LabelMaxLength} de caractere.")
+        .AddIf(AdminValidation.LengthOf(input.LabelEn) > LabelMaxLength, "labelEn", $"Eticheta poate avea cel mult {LabelMaxLength} de caractere.")
+        .AddIf(!string.IsNullOrWhiteSpace(input.LogoUrl) && !AdminValidation.IsAssetPath(input.LogoUrl), "logoUrl", "Adresa logo-ului este invalidă.")
+        .AddIf(!string.IsNullOrWhiteSpace(input.WebsiteUrl) && !AdminValidation.IsHttpUrl(input.WebsiteUrl), "websiteUrl", "Site-ul trebuie să fie o adresă completă (https://...).");
+
+    // Names are unique (index IX_Partners_Name); compared without case so near-duplicates are caught too.
+    private Task<bool> NameTakenAsync(string name, int? currentId)
     {
-        if (string.IsNullOrWhiteSpace(input.Name))
-            return "Numele este obligatoriu.";
-        if (input.Name.Trim().Length > NameMaxLength)
-            return $"Numele poate avea cel mult {NameMaxLength} de caractere.";
-
-        if (!string.IsNullOrEmpty(input.Type) && !Types.Contains(input.Type))
-            return "Tipul selectat nu este valid.";
-
-        if (AdminValidation.LengthOf(input.Label) > LabelMaxLength || AdminValidation.LengthOf(input.LabelEn) > LabelMaxLength)
-            return $"Eticheta poate avea cel mult {LabelMaxLength} de caractere.";
-
-        if (!string.IsNullOrWhiteSpace(input.LogoUrl) && !AdminValidation.IsAssetPath(input.LogoUrl))
-            return "Adresa logo-ului este invalidă.";
-
-        if (!string.IsNullOrWhiteSpace(input.WebsiteUrl) && !AdminValidation.IsHttpUrl(input.WebsiteUrl))
-            return "Site-ul trebuie să fie o adresă completă (https://...).";
-
-        // Names are unique (index IX_Partners_Name); compared without case so near-duplicates are caught too.
-        var name = input.Name.Trim().ToLower();
-        var taken = await _context.Partners.AnyAsync(p => p.Name.ToLower() == name && p.Id != (currentId ?? 0));
-        return taken ? "Există deja un partener cu acest nume." : null;
+        var normalized = name.Trim().ToLower();
+        return _context.Partners.AnyAsync(p => p.Name.ToLower() == normalized && p.Id != (currentId ?? 0));
     }
 
     private static void Apply(Partner partner, PartnerInput input)

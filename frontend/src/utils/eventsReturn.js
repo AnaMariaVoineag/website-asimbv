@@ -40,6 +40,8 @@ export const forgetOpenedEvent = () => {
  */
 export const eventsReturnLink = (eventId) => {
   const saved = read();
-  const fromList = saved && saved.id === String(eventId) && saved.url?.startsWith(ROUTES.events);
+  // Only the list itself ("/evenimente" or "/evenimente?..."), never an event page ("/evenimente/12").
+  const listPath = saved?.url?.split(/[?#]/)[0];
+  const fromList = saved && saved.id === String(eventId) && listPath === ROUTES.events;
   return { to: fromList ? saved.url : ROUTES.events, state: fromList ? { restoreScroll: true } : undefined };
 };
