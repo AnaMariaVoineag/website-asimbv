@@ -53,7 +53,12 @@ public class ContactMessagesController : ControllerBase
             .AddIf(email.Length > ContactMessage.EmailMaxLength, "email",
                 $"Adresa de email poate avea cel mult {ContactMessage.EmailMaxLength} de caractere.");
         if (!errors.Has("email"))
-            errors.AddIf(!EmailFormat.IsValid(email), "email", "Adresa de email nu este validă.");
+        {
+            if (!EmailFormat.IsValid(email))
+                errors.Add("email", "Adresa de email nu este validă.");
+            else if (EmailFormat.IsMistypedUniversityDomain(email))
+                errors.Add("email", EmailFormat.UniversityDomainMessage);
+        }
         errors
             .AddIf(!ContactMessage.AllowedSubjects.Contains(subject), "subject", "Subiectul selectat nu este valid.")
             .AddIf(string.IsNullOrWhiteSpace(text), "message", "Mesajul este obligatoriu.")

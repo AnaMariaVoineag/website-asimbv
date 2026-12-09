@@ -66,7 +66,12 @@ public class NewsletterSubscriptionsController : ControllerBase
             .AddIf(name?.Length > NewsletterSubscriber.NameMaxLength, "name",
                 $"Numele poate avea cel mult {NewsletterSubscriber.NameMaxLength} de caractere.");
         if (!errors.Has("email"))
-            errors.AddIf(!EmailFormat.IsValid(email), "email", "Adresa de email nu este validă.");
+        {
+            if (!EmailFormat.IsValid(email))
+                errors.Add("email", "Adresa de email nu este validă.");
+            else if (EmailFormat.IsMistypedUniversityDomain(email))
+                errors.Add("email", EmailFormat.UniversityDomainMessage);
+        }
         if (!errors.IsEmpty)
             return this.Invalid(errors);
 

@@ -71,13 +71,12 @@ const MessageDetail = ({ message, onChange, onDelete }) => {
 
       <div className="adm-notes">
         <label className="adm-field">
-          <span className="adm-field-label">Notițe interne (nu sunt trimise nimănui)</span>
+          <span className="adm-field-label">Notițe interne</span>
           <textarea
             className="adm-input"
             rows={3}
             maxLength={2000}
             value={notes}
-            placeholder="ex. Răspuns de Maria pe 12 nov; așteptăm confirmarea sponsorului."
             onChange={(e) => setNotes(e.target.value)}
           />
         </label>

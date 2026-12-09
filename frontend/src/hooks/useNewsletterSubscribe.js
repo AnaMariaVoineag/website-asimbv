@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ApiError } from '../services/api';
 import { subscribe } from '../services/newsletterService';
 import { errorText } from '../utils/errorText';
+import { isMistypedUniversityDomain } from '../utils/emailDomain';
 import { useI18n } from '../context/I18nContext';
 
 /**
@@ -18,6 +19,10 @@ export const useNewsletterSubscribe = () => {
 
   const submit = async ({ name, email }) => {
     if (!email.trim() || submitInFlight.current) return false;
+    if (isMistypedUniversityDomain(email.trim())) {
+      setStatus({ type: 'error', text: t('footer.emailUniversityDomain') });
+      return false;
+    }
     submitInFlight.current = true;
     setIsLoading(true);
     setStatus(null);

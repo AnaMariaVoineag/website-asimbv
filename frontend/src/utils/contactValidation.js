@@ -1,3 +1,5 @@
+import { isMistypedUniversityDomain } from './emailDomain';
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_MIN_LENGTH = 3;
 const MESSAGE_MIN_LENGTH = 15;
@@ -18,6 +20,7 @@ export const validateContact = (values) => {
 
   if (!email) errors.email = { key: 'contact.errors.emailRequired' };
   else if (!EMAIL_REGEX.test(email)) errors.email = { key: 'contact.errors.emailInvalid' };
+  else if (isMistypedUniversityDomain(email)) errors.email = { key: 'contact.errors.emailUniversityDomain' };
 
   if (!values.subject.trim()) errors.subject = { key: 'contact.errors.subjectRequired' };
 

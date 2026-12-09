@@ -118,8 +118,20 @@ const contactBody = {
   check('contact: every invalid field listed', ['name', 'email', 'subject', 'message']
     .every((f) => Array.isArray(invalid.json?.errors?.[f])), JSON.stringify(invalid.json?.errors));
 
+  for (const typo of ['mihnea@unitbv.student.ro', 'ana@student.unitbv.com', 'ana@studentunitbv.ro']) {
+    const res = await call('POST', '/api/contact-messages', { body: { ...contactBody, email: typo } });
+    check(`contact: mistyped university domain ${typo} -> 400 errors.email`,
+      res.status === 400 && /student\.unitbv\.ro/.test(res.json?.errors?.email?.[0] ?? ''), `got ${res.status}`);
+  }
+  const typoSub = await call('POST', '/api/newsletter/subscriptions', { body: { email: 'x@unitbv.student.ro' } });
+  check('subscriptions: mistyped university domain -> 400', typoSub.status === 400 && !!typoSub.json?.errors?.email);
+
   const created = await call('POST', '/api/contact-messages', { body: contactBody });
   check('POST /api/contact-messages: 202, no body', created.status === 202 && created.text === '', `got ${created.status}`);
+  for (const ok of [`a.b-${unique}@student.unitbv.ro`, `prof-${unique}@unitbv.ro`]) {
+    const res = await call('POST', '/api/contact-messages', { body: { ...contactBody, email: ok, message: `${contactBody.message} ${ok}` } });
+    check(`contact: ${ok.split('@')[1]} accepted`, res.status === 202, `got ${res.status}`);
+  }
   const repeat = await call('POST', '/api/contact-messages', { body: contactBody });
   check('POST /api/contact-messages repeat: 202 (deduplicated)', repeat.status === 202);
 
@@ -182,7 +194,7 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
 
   // Messages
   const inbox = await call('GET', `/api/admin/messages?status=all&search=${unique}`, { token });
-  check('GET /api/admin/messages: our messages stored once each', inbox.status === 200 && inbox.json?.length === 3,
+  check('GET /api/admin/messages: our messages stored once each', inbox.status === 200 && inbox.json?.length === 5,
     `got ${inbox.json?.length}`);
   check('messages: createdAt is UTC', inbox.json?.every((m) => isUtc(m.createdAt)), inbox.json?.[0]?.createdAt);
   expectProblem('GET /api/admin/messages?status=nope',
