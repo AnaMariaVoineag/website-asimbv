@@ -10,7 +10,7 @@ const ro = {
     logoAlt: 'ASIMBV Logo',
     home: 'Acasă',
     events: 'Evenimente',
-    support: 'Susține',
+    support: 'Susține-ne',
     contact: 'Contactează-ne',
     toggleMenu: 'Deschide/închide meniul',
     language: 'Limba',
