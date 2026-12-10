@@ -9,6 +9,7 @@ import { useI18n } from '../../../context/I18nContext';
 import { useActiveAnnouncement } from '../../../hooks/useActiveAnnouncement';
 import { useScrollEffect } from '../../../hooks/useScrollEffect';
 import { ArrowRightIcon } from '../../icons';
+import Snowfall from './Snowfall';
 import './HeroSection.css';
 
 const HeroSection = () => {
@@ -32,6 +33,7 @@ const HeroSection = () => {
         style={{ '--hero-img': `url(${bgImage})`, '--hero-img-mobile': `url(${bgImageMobile})` }}
       ></div>
       <div className="hero-overlay"></div>
+      <Snowfall />
 
       <div className="hero-parallax">
         <div className="hero-content">

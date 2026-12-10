@@ -1,0 +1,53 @@
+/* Falling snow over the hero photo, under the logo and title. Only transform/opacity are animated,
+   so it runs on the compositor and doesn't touch layout. */
+.snowfall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowfall-defs {
+  position: absolute;
+}
+
+.snowflake {
+  position: absolute;
+  top: calc(var(--size) * -1.5);
+  width: var(--size);
+  height: var(--size);
+  animation: snow-fall var(--fall) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+.snowflake-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #dbe8ff;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: snow-sway var(--sway) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes snow-fall {
+  to { transform: translateY(calc(100vh + 100px)); }
+}
+
+@keyframes snow-sway {
+  from { transform: translateX(-18px) rotate(-25deg); }
+  to { transform: translateX(18px) rotate(25deg); }
+}
+
+/* Fewer flakes on phones. */
+@media (max-width: 700px) {
+  .snowflake:nth-of-type(n + 18) { display: none; }
+}
+
+/* Visitors who asked for less motion get no snow at all. */
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+}
