@@ -3,6 +3,7 @@ import ImageLightbox from './ImageLightbox';
 import { useI18n } from '../../context/I18nContext';
 import { assetUrl } from '../../utils/assetUrl';
 import { FALLBACK_IMAGE, handleImageError } from '../../utils/image';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 
 const EventGallery = ({ event }) => {
   const { t } = useI18n();
@@ -11,8 +12,9 @@ const EventGallery = ({ event }) => {
   const images = event.images ?? [];
   const hasMultiple = images.length > 1;
 
-  const showPrevious = () => setActiveIndex((index) => (index === 0 ? images.length - 1 : index - 1));
-  const showNext = () => setActiveIndex((index) => (index === images.length - 1 ? 0 : index + 1));
+  // No wrap-around: at either end the arrow is disabled, so the visitor can see where the set starts and ends.
+  const showPrevious = () => setActiveIndex((index) => Math.max(0, index - 1));
+  const showNext = () => setActiveIndex((index) => Math.min(images.length - 1, index + 1));
 
   return (
     <div className="event-gallery-section">
@@ -33,11 +35,23 @@ const EventGallery = ({ event }) => {
 
           {hasMultiple && (
             <>
-              <button className="gallery-nav-btn prev" onClick={showPrevious} aria-label={t('eventDetails.prevImage')}>
-                ‹
+              <button
+                type="button"
+                className="gallery-nav-btn prev"
+                onClick={showPrevious}
+                disabled={activeIndex === 0}
+                aria-label={t('eventDetails.prevImage')}
+              >
+                <ChevronLeftIcon size={20} />
               </button>
-              <button className="gallery-nav-btn next" onClick={showNext} aria-label={t('eventDetails.nextImage')}>
-                ›
+              <button
+                type="button"
+                className="gallery-nav-btn next"
+                onClick={showNext}
+                disabled={activeIndex === images.length - 1}
+                aria-label={t('eventDetails.nextImage')}
+              >
+                <ChevronRightIcon size={20} />
               </button>
               <span className="gallery-counter-badge">
                 {activeIndex + 1} / {images.length}

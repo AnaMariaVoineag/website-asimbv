@@ -6,7 +6,7 @@ import { useImageCarousel } from '../../hooks/useImageCarousel';
 import { isUpcoming } from '../../utils/events';
 import { rememberOpenedEvent } from '../../utils/eventsReturn';
 import { handleImageError } from '../../utils/image';
-import { ArrowRightIcon } from '../icons';
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import './EventCard.css';
 
 const MAX_IMAGES = 3;
@@ -36,6 +36,29 @@ const EventCard = ({ event }) => {
               {categoryLabel(t, category)}
             </span>
           </div>
+
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="event-image-nav prev"
+                onClick={() => setCurrentIndex(currentIndex - 1)}
+                disabled={currentIndex === 0}
+                aria-label={t('eventDetails.prevImage')}
+              >
+                <ChevronLeftIcon size={18} />
+              </button>
+              <button
+                type="button"
+                className="event-image-nav next"
+                onClick={() => setCurrentIndex(currentIndex + 1)}
+                disabled={currentIndex === images.length - 1}
+                aria-label={t('eventDetails.nextImage')}
+              >
+                <ChevronRightIcon size={18} />
+              </button>
+            </>
+          )}
 
           {images.length > 1 && (
             <div className="event-dots">

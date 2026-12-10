@@ -116,8 +116,14 @@
   transition: background-color var(--dur-fast) var(--ease);
 }
 
-.gallery-nav-btn:hover {
+.gallery-nav-btn:hover:not(:disabled) {
   background: rgba(8, 20, 40, 0.85);
+}
+
+/* At either end the arrow stays in place, greyed out, so the layout doesn't jump. */
+.gallery-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .gallery-nav-btn.prev {

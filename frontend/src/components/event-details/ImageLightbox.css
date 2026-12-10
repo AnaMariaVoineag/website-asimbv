@@ -54,8 +54,13 @@
 }
 
 .lightbox-close:hover,
-.lightbox-nav:hover {
+.lightbox-nav:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.28);
+}
+
+.lightbox-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .lightbox-close:focus-visible,
@@ -79,7 +84,6 @@
   margin-top: -24px;
   font-size: 2rem;
   line-height: 1;
-  padding-bottom: 4px;
 }
 
 .lightbox-nav.prev { left: 16px; }

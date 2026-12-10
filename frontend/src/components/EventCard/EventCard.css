@@ -59,6 +59,43 @@
   z-index: 2;
 }
 
+/* Prev / next arrows on the photo; greyed out at either end. */
+.event-image-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--r-sm);
+  background: rgba(8, 20, 40, 0.55);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+
+.event-image-nav.prev { left: 12px; }
+.event-image-nav.next { right: 12px; }
+
+.event-image-nav:hover:not(:disabled) {
+  background: rgba(8, 20, 40, 0.85);
+}
+
+.event-image-nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.event-image-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 /* 24px tap target (accessibility minimum) around an 8px visible dot. */
 .dot {
   position: relative;

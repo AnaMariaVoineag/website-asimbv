@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../context/I18nContext';
 import { handleImageError } from '../../utils/image';
+import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import './ImageLightbox.css';
 
 const SWIPE_MIN_PX = 50;
@@ -18,8 +19,11 @@ const ImageLightbox = ({ images, index, title, onIndexChange, onClose }) => {
   const count = images.length;
   const hasMultiple = count > 1;
 
-  const goPrev = () => onIndexChange(index === 0 ? count - 1 : index - 1);
-  const goNext = () => onIndexChange(index === count - 1 ? 0 : index + 1);
+  // Same as the gallery: no wrap-around, the arrow at either end is disabled.
+  const isFirst = index === 0;
+  const isLast = index === count - 1;
+  const goPrev = () => { if (!isFirst) onIndexChange(index - 1); };
+  const goNext = () => { if (!isLast) onIndexChange(index + 1); };
 
   // Keep the latest handlers reachable from the one-time key listener.
   const handlers = useRef({});
@@ -108,17 +112,19 @@ const ImageLightbox = ({ images, index, title, onIndexChange, onClose }) => {
               type="button"
               className="lightbox-nav prev"
               onClick={(event) => { event.stopPropagation(); goPrev(); }}
+              disabled={isFirst}
               aria-label={t('eventDetails.prevImage')}
             >
-              ‹
+              <ChevronLeftIcon size={26} />
             </button>
             <button
               type="button"
               className="lightbox-nav next"
               onClick={(event) => { event.stopPropagation(); goNext(); }}
+              disabled={isLast}
               aria-label={t('eventDetails.nextImage')}
             >
-              ›
+              <ChevronRightIcon size={26} />
             </button>
             <span className="lightbox-counter">
               {index + 1} / {count}
