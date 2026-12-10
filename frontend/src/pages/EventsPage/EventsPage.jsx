@@ -3,7 +3,7 @@ import { useI18n } from '../../context/I18nContext';
 import { useEventFilters } from '../../hooks/useEventFilters';
 import { useEvents } from '../../hooks/useEvents';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { useHtmlClass } from '../../hooks/useHtmlClass';
+import { useSoftSnap } from '../../hooks/useSoftSnap';
 import { isUpcoming, sortNewestFirst, sortSoonestFirst } from '../../utils/events';
 import EventsFilters from '../../components/events/EventsFilters';
 import EventsList from '../../components/events/EventsList';
@@ -27,9 +27,8 @@ const EventsPage = () => {
   const isReady = status === 'ready';
   const hasUpcoming = isReady && upcoming.length > 0;
   const hasCards = isReady && filters.filtered.length > 0;
-  // Scroll snapping needs cards to snap to: without them the footer is the only snap point
-  // and mandatory snapping would throw the page straight down to it.
-  useHtmlClass('events-scroll-snap-enabled', hasCards || hasUpcoming);
+  // Soft snapping: after scrolling stops a few pixels from the header or a card, glide to line it up.
+  useSoftSnap('.events-header, .event-card', hasCards || hasUpcoming);
 
   // Coming back from an event's details (browser Back or the in-page back links): scroll to the card that
   // was opened. A fresh visit (navbar link, etc.) just forgets it.

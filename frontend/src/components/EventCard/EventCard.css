@@ -5,7 +5,6 @@
   border-radius: var(--r-md);
   overflow: hidden;
   min-height: 360px;
-  scroll-snap-align: start;
   scroll-margin-top: calc(var(--nav-h) + 24px);
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }

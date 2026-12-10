@@ -1,24 +1,3 @@
-/* Smooth page-level scroll snapping, only with a mouse on a wide screen. On touch devices mandatory
-   snapping fights the finger (tall cards get skipped or pull the page back), so phones and tablets scroll freely. */
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  html.events-scroll-snap-enabled {
-    scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--nav-h) + 24px);
-  }
-
-  /* Extra snap points below the last card so mandatory snapping doesn't pull
-     the user back up: the pagination and the very bottom of the page (footer). */
-  html.events-scroll-snap-enabled .pagination-container {
-    scroll-snap-align: end;
-    scroll-margin-bottom: 2rem;
-  }
-
-  html.events-scroll-snap-enabled .site-footer {
-    scroll-snap-align: end;
-  }
-}
-
 .events-page-container {
   min-height: 100vh;
   padding: calc(var(--nav-h) + clamp(40px, 6vw, 80px)) var(--gutter) var(--section-y);
@@ -30,7 +9,6 @@
 
 .events-header {
   width: 100%;
-  scroll-snap-align: start;
   scroll-margin-top: calc(var(--nav-h) + 24px);
 }
 
