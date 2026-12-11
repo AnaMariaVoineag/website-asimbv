@@ -12,6 +12,7 @@ import { parseRoDate } from '../../utils/events';
 import PageHeader from '../components/PageHeader';
 import StateBlock from '../components/StateBlock';
 import Field from '../components/Field';
+import EventDateInput from '../components/EventDateInput';
 import ImageListEditor from '../components/ImageListEditor';
 import NewsletterModal from '../components/NewsletterModal';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CheckIcon, ExternalLinkIcon, MailIcon, XIcon } from '../../components/icons';
@@ -336,7 +337,7 @@ const EventForm = ({ id, initialForm, allPartners }) => {
                 ) : 'ex. „21 mai 2026”, „21-24 mai 2026” sau „Septembrie 2026”'
               }
             >
-              <input className="adm-input" maxLength={LIMITS.date} {...bind('date')} placeholder="21 mai 2026" />
+              <EventDateInput value={form.date} onChange={set('date')} maxLength={LIMITS.date} />
             </Field>
 
             <Field label="Categorie" required>

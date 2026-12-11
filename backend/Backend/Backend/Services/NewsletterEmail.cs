@@ -32,8 +32,10 @@ public static partial class NewsletterEmail
     public static bool IsUpcoming(string? date, DateOnly today)
     {
         if (string.IsNullOrWhiteSpace(date)) return false;
-        var match = RomanianDate().Match(date.ToLower(CultureInfo.GetCultureInfo("ro-RO")));
-        if (!match.Success) return false;
+        // The last date in the text is the end, also across months or years ("28 decembrie 2026 - 3 ianuarie 2027").
+        var matches = RomanianDate().Matches(date.ToLower(CultureInfo.GetCultureInfo("ro-RO")));
+        if (matches.Count == 0) return false;
+        var match = matches[^1];
 
         var month = Array.IndexOf(Months, match.Groups[3].Value) + 1;
         if (month == 0 || !int.TryParse(match.Groups[4].Value, out var year) || year is < 1 or > 9999) return false;

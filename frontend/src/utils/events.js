@@ -9,9 +9,13 @@ const MONTHS = {
 // Returns null when the text has no recognizable month + year.
 export const parseRoDate = (text) => {
   if (!text) return null;
-  const match = text
-    .toLowerCase()
-    .match(/(?:(\d{1,2})(?:\s*-\s*\d{1,2})?\s+)?([a-zăâîșț]+)\s+(\d{4})/);
+  const lower = text.toLowerCase();
+  // Across months ("10 septembrie - 2 octombrie 2026"): the start has no year of its own, it takes the end's.
+  const across = lower.match(/^\s*(\d{1,2})\s+([a-zăâîșț]+)\s*-\s*\d{1,2}\s+[a-zăâîșț]+\s+(\d{4})/);
+  if (across && MONTHS[across[2]] !== undefined) {
+    return new Date(Number(across[3]), MONTHS[across[2]], Number(across[1])).getTime();
+  }
+  const match = lower.match(/(?:(\d{1,2})(?:\s*-\s*\d{1,2})?\s+)?([a-zăâîșț]+)\s+(\d{4})/);
   if (!match) return null;
   const month = MONTHS[match[2]];
   if (month === undefined) return null;
@@ -51,9 +55,9 @@ export const groupByRole = (partners) => {
 // "Septembrie 2026" -> 30 Sep (the whole month). Null when the date can't be read.
 export const parseRoDateEnd = (text) => {
   if (!text) return null;
-  const match = text
-    .toLowerCase()
-    .match(/(?:(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s+)?([a-zăâîșț]+)\s+(\d{4})/);
+  // The last date in the text is the end ("28 decembrie 2026 - 3 ianuarie 2027" -> 3 January 2027).
+  const matches = [...text.toLowerCase().matchAll(/(?:(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s+)?([a-zăâîșț]+)\s+(\d{4})/g)];
+  const match = matches.at(-1);
   if (!match) return null;
   const month = MONTHS[match[3]];
   if (month === undefined) return null;

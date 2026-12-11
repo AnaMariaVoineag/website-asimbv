@@ -446,3 +446,45 @@ textarea.adm-input { resize: vertical; line-height: 1.6; }
   .adm-mini-list a::before,
   .adm-table tbody td:first-child::before { transition: none; }
 }
+
+/* Event date: the text box stays, a calendar button next to it opens a small picker that fills it. */
+.adm-date { position: relative; }
+.adm-date-row { display: flex; gap: 0.5rem; }
+.adm-date-row .adm-input { flex: 1; min-width: 0; }
+.adm-date-toggle { flex: 0 0 auto; padding-inline: 0.7rem; }
+.adm-date-toggle.is-open { border-color: var(--brand-700); color: var(--brand-700); background: var(--brand-50); }
+.adm-date-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: min(340px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  box-shadow: var(--shadow-md);
+}
+.adm-date-modes { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.adm-date-mode { flex: 1; padding: 0.45rem 0.5rem; border: 0; background: var(--adm-surface); font: inherit; font-size: 0.82rem; color: var(--ink-2); cursor: pointer; }
+.adm-date-mode:hover { background: var(--brand-50); }
+.adm-date-mode.is-active { background: var(--brand-700); color: #fff; }
+/* Calendar: month (or year) with arrows, Monday-first day grid; the range is shaded between its ends. */
+.adm-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.adm-cal-title { font-weight: var(--fw-semibold); color: var(--ink); }
+.adm-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; }
+.adm-cal-weekday { padding-bottom: 0.3rem; text-align: center; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--ink-3); }
+.adm-cal-day { height: 2.1rem; border: 0; border-radius: var(--r-sm); background: none; font: inherit; font-size: 0.85rem; color: var(--ink); font-variant-numeric: tabular-nums; cursor: pointer; }
+.adm-cal-day:hover { background: var(--brand-50); }
+.adm-cal-day.is-today { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.adm-cal-day.is-in-range { border-radius: 0; background: var(--brand-50); color: var(--brand-700); }
+.adm-cal-day.is-selected { background: var(--brand-700); color: #fff; font-weight: var(--fw-semibold); }
+.adm-cal-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+.adm-cal-month { padding: 0.6rem 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: none; font: inherit; font-size: 0.85rem; color: var(--ink); cursor: pointer; }
+.adm-cal-month:hover { background: var(--brand-50); }
+.adm-cal-month.is-selected { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
+.adm-date-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.adm-date-preview { font-size: 0.85rem; color: var(--ink); font-weight: var(--fw-medium); }
