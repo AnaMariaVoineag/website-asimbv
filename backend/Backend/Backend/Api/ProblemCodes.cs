@@ -5,6 +5,7 @@ namespace Backend.Api;
 /// The frontend translates by code (dictionaries "errors.*"), so adding a code is safe but renaming or
 /// removing one is a breaking change. See docs/api/REST-API-Audit-and-Fix-Plan.md.
 /// </summary>
+/// some other code
 public static class ProblemCodes
 {
     public const string BadRequest           = "bad_request";
