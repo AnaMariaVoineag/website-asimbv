@@ -4,12 +4,13 @@ import logo from '../../assets/logo_asimbv_circle.png';
 import { adminApi } from '../adminApi';
 import { useAdminAuth } from '../contexts';
 import { useAdminResource } from '../useAdminResource';
-import { CalendarIcon, ExternalLinkIcon, HandshakeIcon, LayoutIcon, LogOutIcon, MailIcon, UsersIcon } from '../../components/icons';
+import { CalendarIcon, ExternalLinkIcon, HandshakeIcon, HeartIcon, LayoutIcon, LogOutIcon, MailIcon, UsersIcon } from '../../components/icons';
 
 const NAV = [
   { to: '/admin', label: 'Prezentare', Icon: LayoutIcon, end: true },
   { to: '/admin/mesaje', label: 'Mesaje', Icon: MailIcon, badge: 'unreadMessages' },
   { to: '/admin/evenimente', label: 'Evenimente', Icon: CalendarIcon },
+  { to: '/admin/donatii', label: 'Donații', Icon: HeartIcon },
   { to: '/admin/parteneri', label: 'Parteneri', Icon: HandshakeIcon },
   { to: '/admin/abonati', label: 'Newsletter', Icon: UsersIcon },
 ];

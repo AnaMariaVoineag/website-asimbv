@@ -12,7 +12,7 @@ import MainPage from './pages/MainPage/MainPage';
 const EventsPage = lazy(() => import('./pages/EventsPage/EventsPage'));
 const EventDetails = lazy(() => import('./pages/EventDetails/EventDetails'));
 const ContactPage = lazy(() => import('./pages/ContactPage/ContactPage'));
-const TaxFormPage = lazy(() => import('./pages/TaxFormPage/TaxFormPage'));
+const DonationsPage = lazy(() => import('./pages/DonationsPage/DonationsPage'));
 const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage/UnsubscribePage'));
 const FeedbackRedirectPage = lazy(() => import('./pages/FeedbackRedirectPage/FeedbackRedirectPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
@@ -58,8 +58,10 @@ const PublicSite = () => (
       <Route path={ROUTES.events} element={<EventsPage />} />
       <Route path={EVENT_DETAILS_PATTERN} element={<EventDetails />} />
       <Route path={ROUTES.contact} element={<ContactPage />} />
-      <Route path={ROUTES.taxForm} element={<TaxFormPage />} />
-      <Route path={ROUTES.taxFormAlias} element={<TaxFormPage />} />
+      <Route path={ROUTES.donations} element={<DonationsPage />} />
+      {/* The Form 230 page is now a section of the donations page; old links (posts, QR codes) land on it. */}
+      <Route path={ROUTES.taxForm} element={<Navigate to={{ pathname: ROUTES.donations, hash: '#formular-230' }} replace />} />
+      <Route path={ROUTES.taxFormAlias} element={<Navigate to={{ pathname: ROUTES.donations, hash: '#formular-230' }} replace />} />
       {/* The partners page was replaced by the bar above the footer; old links land on it. */}
       <Route path={ROUTES.partners} element={<Navigate to={{ pathname: ROUTES.home, hash: `#${PARTNERS_ANCHOR}` }} replace />} />
       {/* Linked from the newsletter emails; the backend builds the link (App:PublicSiteUrl). */}

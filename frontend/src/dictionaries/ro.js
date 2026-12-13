@@ -10,7 +10,7 @@ const ro = {
     logoAlt: 'ASIMBV Logo',
     home: 'Acasă',
     events: 'Evenimente',
-    support: 'Susține-ne',
+    donations: 'Donații',
     contact: 'Contactează-ne',
     toggleMenu: 'Deschide/închide meniul',
     language: 'Limba',
@@ -158,7 +158,7 @@ const ro = {
     quickLinks: 'Navigare',
     home: 'Acasă',
     events: 'Evenimente',
-    redirect: 'Redirecționează 3.5%',
+    donations: 'Donații',
     contact: 'Contact',
     followUs: 'Social media',
     socialText: 'Noutăți, poze și anunțuri de la evenimente.',
@@ -257,9 +257,7 @@ const ro = {
   },
 
   tax: {
-    pageTitle: 'ASIMBV | Redirecționează 3.5%',
-    metaDescription: 'Redirecționează 3,5% din impozitul pe venit către ASIMBV prin Formularul 230. Durează câteva minute și nu te costă nimic.',
-    badge: 'Susține ASIMBV',
+    badge: 'Formularul 230',
     title: 'Redirecționează 3.5% din impozit',
     subtitle: 'Transformă impozitul tău pe venit în oportunități pentru studenții Facultății de Matematică și Informatică Brașov. Completezi Formularul 230 online în câteva minute, iar noi primim direct contribuția.',
     benefits: [
@@ -274,6 +272,32 @@ const ro = {
       button: 'Completează formularul 230 online',
       steps: ['Apasă butonul de mai sus', 'Completează datele personale', 'Trimite direct la ANAF'],
     },
+  },
+
+  donations: {
+    pageTitle: 'ASIMBV | Donații',
+    metaDescription: 'Susține ASIMBV: campaniile noastre de donații și redirecționarea a 3,5% din impozitul pe venit prin Formularul 230.',
+    badge: 'Susține ASIMBV',
+    title: 'Donații',
+    subtitle: 'Poți ajuta în două feluri: aduci produse la campaniile de donații pe care le organizăm cu partenerii noștri, sau redirecționezi 3,5% din impozitul pe venit către asociație.',
+    withPartner: 'Împreună cu {partner}',
+    status: {
+      active: 'În desfășurare',
+      upcoming: 'Începe curând',
+      ended: 'Încheiată',
+    },
+    needsTitle: 'De ce este nevoie',
+    priority: {
+      high: 'Prioritate',
+      low: 'În plan secundar',
+    },
+    when: 'Când',
+    where: 'Unde',
+    posterAlt: 'Afișul campaniei {title}',
+    pastTitle: 'Campanii încheiate',
+    emptyTitle: 'Momentan nu avem nicio campanie în desfășurare',
+    emptyText: 'Anunțăm campaniile noi pe social media și în newsletter. Abonează-te din subsolul paginii ca să afli primul.',
+    loadError: 'Campaniile nu au putut fi încărcate. Încearcă din nou mai târziu.',
   },
 
   // Error codes of the API (Api/ProblemCodes.cs in the backend); see utils/errorText.js.

@@ -4,6 +4,8 @@ export const ROUTES = {
   eventDetails: (id) => `/evenimente/${id}`,
   contact: '/contact',
   partners: '/parteneri', // redirects to the partners bar
+  donations: '/donatii',
+  // Old Form 230 page, now the #formular-230 section of /donatii (redirects).
   taxForm: '/formular-230',
   taxFormAlias: '/redirectioneaza-3.5',
   unsubscribe: '/dezabonare',

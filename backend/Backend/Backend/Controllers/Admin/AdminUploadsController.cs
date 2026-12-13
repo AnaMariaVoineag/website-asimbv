@@ -19,7 +19,7 @@ public class AdminUploadsController : ControllerBase
         _storage = storage;
     }
 
-    // POST api/admin/uploads/events | api/admin/uploads/partners  (multipart/form-data, field "file")
+    // POST api/admin/uploads/events | api/admin/uploads/partners | api/admin/uploads/campaigns  (multipart/form-data, field "file")
     // -> 201 { url } with Location = the image's address, to put in an event's images or a partner's logo.
     [HttpPost("{folder}")]
     [RequestSizeLimit(RequestLimit)]

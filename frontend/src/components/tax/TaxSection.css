@@ -1,20 +1,4 @@
-.tax-page-container {
-  min-height: 100vh;
-  padding: calc(var(--nav-h) + clamp(40px, 6vw, 80px)) var(--gutter) var(--section-y);
-  background-color: var(--paper);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.tax-header {
-  width: 100%;
-  margin-bottom: var(--space-6);
-}
-
-.tax-title {
-  overflow-wrap: anywhere;
-}
+/* The 3.5% tax redirection section of the donations page (formular230.ro widget). */
 
 /* Benefits: same hairline grid as the About highlights on the home page. */
 .tax-benefits-strip {
@@ -24,7 +8,7 @@
   gap: 1px;
   width: 100%;
   max-width: var(--container);
-  margin-bottom: var(--space-7);
+  margin-bottom: var(--space-5);
   background: var(--line);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -98,13 +82,6 @@
   font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--ink-3);
-}
-
-/* Main panel */
-.tax-main-card {
-  width: 100%;
-  max-width: var(--container);
-  /* Only wraps the online form panel now (the upload option was removed), so no second frame. */
 }
 
 /* Option A: formular230.ro online form */
@@ -252,4 +229,23 @@ button.f230ro-lansare.f230-primary-cta {
   .benefit-glyph {
     transition: none;
   }
+}
+
+.tax-section {
+  scroll-margin-top: calc(var(--nav-h) + 24px);
+}
+
+.tax-section-title {
+  margin: 0 0 var(--space-3);
+  color: var(--ink);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.tax-section-lead {
+  margin: 0 0 var(--space-6);
+  max-width: 65ch;
+  color: var(--ink-3);
+  font-size: var(--fs-md);
 }

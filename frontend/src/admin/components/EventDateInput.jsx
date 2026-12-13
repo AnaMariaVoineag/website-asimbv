@@ -235,7 +235,6 @@ const EventDateInput = ({ value, onChange, maxLength }) => {
           maxLength={maxLength}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="21 mai 2026"
         />
         <button
           type="button"

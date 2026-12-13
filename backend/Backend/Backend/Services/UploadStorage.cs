@@ -10,7 +10,7 @@ public sealed class UploadStorage
     public const long MaxFileBytes = 8 * 1024 * 1024;
 
     /// <summary>Sub-folders an upload may go to.</summary>
-    public static readonly string[] Folders = ["events", "partners"];
+    public static readonly string[] Folders = ["events", "partners", "campaigns"];
 
     public string RootPath { get; }
 

@@ -12,6 +12,8 @@ const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
 const PROFILES = {
   events: { minBytes: 100 * 1024, maxSide: 2000, quality: 0.82 },
   partners: { minBytes: 20 * 1024, maxSide: 800, quality: 0.92 },
+  // Campaign posters often hold text, so a little sharper than event photos.
+  campaigns: { minBytes: 100 * 1024, maxSide: 1600, quality: 0.88 },
 };
 const COMPRESSIBLE = ['image/png', 'image/jpeg', 'image/webp'];
 

@@ -9,7 +9,7 @@ import './Footer.css';
 const QUICK_LINKS = [
   { to: ROUTES.home, labelKey: 'footer.home' },
   { to: ROUTES.events, labelKey: 'footer.events' },
-  { to: ROUTES.taxForm, labelKey: 'footer.redirect' },
+  { to: ROUTES.donations, labelKey: 'footer.donations' },
   { to: ROUTES.contact, labelKey: 'footer.contact' },
 ];
 

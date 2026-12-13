@@ -103,13 +103,13 @@ const PartnerDialog = ({ partner, nextOrder, onClose, onSaved }) => {
             </span>
             <div className="adm-form-stack">
               <ImageUploadButton folder="partners" label="Încarcă logo" onUploaded={(url) => set('logoUrl', url)} />
-              <input className="adm-input" placeholder="/parteneri/logo.svg" value={form.logoUrl} onChange={(e) => set('logoUrl', e.target.value)} />
+              <input className="adm-input" value={form.logoUrl} onChange={(e) => set('logoUrl', e.target.value)} />
             </div>
           </div>
         </Field>
 
         <Field label="Site web">
-          <input className="adm-input" type="url" placeholder="https://…" value={form.websiteUrl} onChange={(e) => set('websiteUrl', e.target.value)} />
+          <input className="adm-input" type="url" value={form.websiteUrl} onChange={(e) => set('websiteUrl', e.target.value)} />
         </Field>
 
         {error && <div className="adm-alert adm-alert-error">{error}</div>}

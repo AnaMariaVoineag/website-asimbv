@@ -120,6 +120,14 @@ export const adminApi = {
     remove: (id) => call(`/admin/partners/${id}`, { method: 'DELETE' }),
   },
 
+  campaigns: {
+    list: () => call('/admin/donation-campaigns'),
+    get: (id) => call(`/admin/donation-campaigns/${id}`),
+    create: (campaign) => call('/admin/donation-campaigns', json('POST', campaign)),
+    update: (id, campaign) => call(`/admin/donation-campaigns/${id}`, json('PUT', campaign)),
+    remove: (id) => call(`/admin/donation-campaigns/${id}`, { method: 'DELETE' }),
+  },
+
   newsletter: {
     // draft: { subject?, intro? }; omitted fields get the server's defaults.
     preview: (eventId, draft) => call(`/admin/newsletter/events/${eventId}/preview`, json('POST', draft)),
@@ -134,7 +142,7 @@ export const adminApi = {
     remove: (id) => call(`/admin/subscribers/${id}`, { method: 'DELETE' }),
   },
 
-  // folder: 'events' | 'partners'. Resolves to { url }.
+  // folder: 'events' | 'partners' | 'campaigns'. Resolves to { url }.
   uploadImage: (file, folder) => {
     const form = new FormData();
     form.append('file', file);

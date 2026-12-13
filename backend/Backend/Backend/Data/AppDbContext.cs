@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
     public DbSet<Partner> Partners => Set<Partner>();
     public DbSet<EventPartner> EventPartners => Set<EventPartner>();
+    public DbSet<DonationCampaign> DonationCampaigns => Set<DonationCampaign>();
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

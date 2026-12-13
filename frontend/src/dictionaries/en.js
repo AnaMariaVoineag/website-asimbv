@@ -9,7 +9,7 @@ const en = {
     logoAlt: 'ASIMBV Logo',
     home: 'Home',
     events: 'Events',
-    support: 'Support us',
+    donations: 'Donations',
     contact: 'Contact us',
     toggleMenu: 'Toggle navigation menu',
     language: 'Language',
@@ -156,7 +156,7 @@ const en = {
     quickLinks: 'Quick Links',
     home: 'Home',
     events: 'Events',
-    redirect: 'Redirect 3.5%',
+    donations: 'Donations',
     contact: 'Contact',
     followUs: 'Social media',
     socialText: 'News, photos and announcements from our events.',
@@ -256,9 +256,7 @@ const en = {
   },
 
   tax: {
-    pageTitle: 'ASIMBV | Redirect 3.5%',
-    metaDescription: 'Redirect 3.5% of your income tax to ASIMBV through Form 230. It takes a few minutes and costs you nothing.',
-    badge: 'Support ASIMBV',
+    badge: 'Form 230',
     title: 'Redirect 3.5% of your income tax',
     subtitle: 'Turn your income tax into opportunities for the students of the Faculty of Mathematics and Computer Science in Brașov. Fill in Form 230 online in a few minutes and your contribution comes straight to us.',
     benefits: [
@@ -273,6 +271,32 @@ const en = {
       button: 'Fill in form 230 online',
       steps: ['Press the button above', 'Fill in your personal details', 'Send directly to ANAF'],
     },
+  },
+
+  donations: {
+    pageTitle: 'ASIMBV | Donations',
+    metaDescription: 'Support ASIMBV: our donation drives and redirecting 3.5% of your income tax with Form 230.',
+    badge: 'Support ASIMBV',
+    title: 'Donations',
+    subtitle: 'There are two ways to help: bring goods to the donation drives we run with our partners, or redirect 3.5% of your income tax to the association.',
+    withPartner: 'Together with {partner}',
+    status: {
+      active: 'Ongoing',
+      upcoming: 'Starting soon',
+      ended: 'Ended',
+    },
+    needsTitle: 'What is needed',
+    priority: {
+      high: 'Priority',
+      low: 'Secondary',
+    },
+    when: 'When',
+    where: 'Where',
+    posterAlt: 'Poster of the {title} campaign',
+    pastTitle: 'Past campaigns',
+    emptyTitle: 'There is no ongoing campaign right now',
+    emptyText: 'We announce new campaigns on social media and in our newsletter. Subscribe at the bottom of the page to be the first to know.',
+    loadError: 'The campaigns could not be loaded. Please try again later.',
   },
 
   // Error codes of the API (Api/ProblemCodes.cs in the backend); see utils/errorText.js.

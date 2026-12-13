@@ -108,7 +108,7 @@ const PartnersEditor = ({ value, onChange, allPartners }) => {
             <input
               className="adm-input"
               list="adm-role-suggestions"
-              placeholder="Rol, ex. Organizat împreună cu"
+              placeholder="Rol"
               value={p.role}
               maxLength={LIMITS.role}
               onChange={(e) => update(index, { role: e.target.value })}
@@ -281,7 +281,7 @@ const EventForm = ({ id, initialForm, allPartners }) => {
             )}
 
             <Field label={en ? 'Title' : 'Titlu'} required={!en} count={form[`title${suffix}`].length} max={LIMITS.title}>
-              <input className="adm-input adm-input-lg" maxLength={LIMITS.title} {...bind(`title${suffix}`)} placeholder={en ? form.title : 'ex. Workshop Git & GitHub'} />
+              <input className="adm-input adm-input-lg" maxLength={LIMITS.title} {...bind(`title${suffix}`)} placeholder={en ? form.title : undefined} />
             </Field>
 
             <Field
@@ -347,7 +347,7 @@ const EventForm = ({ id, initialForm, allPartners }) => {
             </Field>
 
             <Field label="Link de înscriere" hint="Opțional, ex. un Google Form. Afișează butonul „Înscrie-te” pe pagina evenimentului.">
-              <input className="adm-input" type="url" {...bind('formUrl')} placeholder="https://forms.gle/…" />
+              <input className="adm-input" type="url" {...bind('formUrl')} />
             </Field>
           </section>
 

@@ -326,6 +326,7 @@ using (var syncScope = app.Services.CreateScope())
     ImagePathSync.Apply(syncDb);
     CndosContentSync.Apply(syncDb);
     PartnerSync.Apply(syncDb);
+    DonationCampaignSchema.Apply(syncDb);
 
     // EnsureCreated() never alters an existing table, so add the unique email index to databases
     // created before it existed. This fails if duplicate emails are already stored: the site keeps

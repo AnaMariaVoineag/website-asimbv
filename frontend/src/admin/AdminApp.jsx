@@ -12,6 +12,8 @@ import MessagesPage from './pages/MessagesPage';
 import EventsListPage from './pages/EventsListPage';
 import EventEditorPage from './pages/EventEditorPage';
 import PartnersPage from './pages/PartnersPage';
+import CampaignsListPage from './pages/CampaignsListPage';
+import CampaignEditorPage from './pages/CampaignEditorPage';
 import SubscribersPage from './pages/SubscribersPage';
 import './admin.css';
 
@@ -60,6 +62,9 @@ const AdminApp = () => {
                 <Route path="evenimente" element={<EventsListPage />} />
                 <Route path="evenimente/nou" element={<EventEditorPage />} />
                 <Route path="evenimente/:id" element={<EventEditorPage />} />
+                <Route path="donatii" element={<CampaignsListPage />} />
+                <Route path="donatii/nou" element={<CampaignEditorPage />} />
+                <Route path="donatii/:id" element={<CampaignEditorPage />} />
                 <Route path="parteneri" element={<PartnersPage />} />
                 <Route path="abonati" element={<SubscribersPage />} />
                 <Route path="*" element={<Navigate to="/admin" replace />} />

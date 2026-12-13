@@ -12,7 +12,7 @@ const SCROLL_THRESHOLD = 30;
 const NAV_LINKS = [
   { to: ROUTES.home, labelKey: 'nav.home' },
   { to: ROUTES.events, labelKey: 'nav.events' },
-  { to: ROUTES.taxForm, labelKey: 'nav.support' },
+  { to: ROUTES.donations, labelKey: 'nav.donations' },
 ];
 
 const Navbar = () => {
