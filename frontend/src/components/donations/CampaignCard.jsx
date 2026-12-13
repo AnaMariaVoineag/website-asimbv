@@ -2,6 +2,7 @@ import { useI18n } from '../../context/I18nContext';
 import { assetUrl } from '../../utils/assetUrl';
 import { formatPeriod, toParagraphs } from '../../utils/donations';
 import { AlertCircleIcon, CalendarIcon, MapPinIcon } from '../icons';
+import PartnerTile from '../PartnerTile/PartnerTile';
 
 const pad = (number) => String(number).padStart(2, '0');
 
@@ -42,8 +43,13 @@ const CampaignCard = ({ campaign }) => {
           <span className="meta-mono">{period}</span>
         </div>
         <h2 className="campaign-title">{campaign.title}</h2>
-        {campaign.partnerName && (
-          <p className="campaign-partner">{t('donations.withPartner', { partner: campaign.partnerName })}</p>
+        {campaign.partners.length > 0 && (
+          <div className="campaign-partners">
+            <span className="campaign-partners-label">{t('donations.together')}</span>
+            <div className="partner-tiles-row">
+              {campaign.partners.map((partner) => <PartnerTile key={partner.name} partner={partner} />)}
+            </div>
+          </div>
         )}
         <div className="campaign-text">
           {toParagraphs(campaign.intro).map((paragraph, index) => <p key={index}>{paragraph}</p>)}

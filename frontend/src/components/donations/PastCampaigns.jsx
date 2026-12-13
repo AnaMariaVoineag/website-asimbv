@@ -12,7 +12,9 @@ const PastCampaigns = ({ campaigns }) => {
         {campaigns.map((campaign) => (
           <li key={campaign.id} className="past-item">
             <strong>{campaign.title}</strong>
-            {campaign.partnerName && <span className="past-partner">{t('donations.withPartner', { partner: campaign.partnerName })}</span>}
+            {campaign.partners.length > 0 && (
+              <span className="past-partner">{t('donations.withPartner', { partner: campaign.partners.map((p) => p.name).join(', ') })}</span>
+            )}
             <span className="meta-mono">{formatPeriod(campaign.startDate, campaign.endDate, locale)}</span>
           </li>
         ))}

@@ -76,7 +76,7 @@ const PartnerDialog = ({ partner, nextOrder, onClose, onSaved }) => {
           <input className="adm-input" value={form.name} maxLength={150} onChange={(e) => set('name', e.target.value)} autoFocus />
         </Field>
 
-        <Field label="Unde apare" hint="Orice tip în afară de „Doar pe paginile evenimentelor” îl afișează în bara de parteneri de deasupra footer-ului.">
+        <Field label="Unde apare" hint="Orice tip în afară de „Doar pe evenimente și campanii” îl afișează în bara de parteneri de deasupra footer-ului.">
           <select className="adm-input" value={form.type} onChange={(e) => set('type', e.target.value)}>
             {Object.entries(PARTNER_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -143,7 +143,11 @@ const PartnersPage = () => {
   };
 
   const remove = async (p) => {
-    const where = p.eventCount > 0 ? ` Va fi scos și de pe ${p.eventCount} pagini de evenimente.` : '';
+    const places = [
+      p.eventCount > 0 && `${p.eventCount} ${p.eventCount === 1 ? 'eveniment' : 'evenimente'}`,
+      p.campaignCount > 0 && `${p.campaignCount} ${p.campaignCount === 1 ? 'campanie' : 'campanii'} de donații`,
+    ].filter(Boolean);
+    const where = places.length ? ` Va fi scos și de la ${places.join(' și ')}.` : '';
     try {
       const confirmed = await confirm({
         title: 'Ștergi partenerul?',
@@ -164,7 +168,7 @@ const PartnersPage = () => {
 
   return (
     <>
-      <PageHeader title="Parteneri" subtitle="Bara de parteneri de deasupra footer-ului și partenerii de pe paginile evenimentelor.">
+      <PageHeader title="Parteneri" subtitle="Bara de parteneri de deasupra footer-ului și partenerii evenimentelor și ai campaniilor de donații.">
         <button type="button" className="adm-btn adm-btn-primary" onClick={() => setEditing('new')}>Partener nou</button>
       </PageHeader>
 
@@ -189,6 +193,7 @@ const PartnersPage = () => {
                 <th>Unde apare</th>
                 <th>Ordine</th>
                 <th>Evenimente</th>
+                <th>Campanii</th>
                 <th aria-label="Acțiuni" />
               </tr>
             </thead>
@@ -210,6 +215,7 @@ const PartnersPage = () => {
                   </td>
                   <td>{p.type ? p.displayOrder : '—'}</td>
                   <td>{p.eventCount || '—'}</td>
+                  <td>{p.campaignCount || '—'}</td>
                   <td className="adm-row-actions" onClick={(ev) => ev.stopPropagation()}>
                     <button type="button" className="adm-icon-btn" onClick={() => setEditing(p)} title="Editează"><PencilIcon size={16} /></button>
                     <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => remove(p)} title="Șterge"><TrashIcon size={16} /></button>

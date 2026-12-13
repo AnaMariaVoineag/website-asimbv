@@ -281,6 +281,7 @@ const ro = {
     title: 'Donații',
     subtitle: 'Poți ajuta în două feluri: aduci produse la campaniile de donații pe care le organizăm cu partenerii noștri, sau redirecționezi 3,5% din impozitul pe venit către asociație.',
     withPartner: 'Împreună cu {partner}',
+    together: 'Împreună cu',
     status: {
       active: 'În desfășurare',
       upcoming: 'Începe curând',

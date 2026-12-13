@@ -7,7 +7,7 @@ export const CATEGORY_LABELS = {
 
 // Where a partner appears. Any type except '' puts it in the partners bar above the footer.
 export const PARTNER_TYPE_LABELS = {
-  '': 'Doar pe paginile evenimentelor',
+  '': 'Doar pe evenimente și campanii',
   educational: 'Partener educațional',
   affiliation: 'Afiliere',
   association: 'Asociație',
@@ -31,7 +31,7 @@ export const CAMPAIGN_STATUS_LABELS = {
 // Keep in sync with AdminDonationCampaignsController.
 export const CAMPAIGN_LIMITS = {
   title: 200,
-  partner: 150,
+  partners: 12,
   intro: 4000,
   location: 300,
   needs: 12,

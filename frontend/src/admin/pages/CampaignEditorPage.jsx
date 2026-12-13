@@ -102,11 +102,59 @@ const NeedsEditor = ({ needs, onChange, en }) => {
   );
 };
 
+// Partners shown as „Împreună cu” with their logos, in this order. They come from the Partners page.
+const CampaignPartnersEditor = ({ value, onChange, allPartners }) => {
+  const [toAdd, setToAdd] = useState('');
+  const available = (allPartners ?? []).filter((p) => !value.some((v) => v.partnerId === p.id));
+
+  const add = () => {
+    const partner = available.find((p) => String(p.id) === toAdd);
+    if (!partner) return;
+    onChange([...value, { partnerId: partner.id, name: partner.name, logoUrl: partner.logoUrl }]);
+    setToAdd('');
+  };
+  const move = (index, delta) => {
+    const copy = [...value];
+    const [item] = copy.splice(index, 1);
+    copy.splice(index + delta, 0, item);
+    onChange(copy);
+  };
+
+  return (
+    <div className="adm-partners-editor">
+      {value.length === 0 && <p className="adm-muted">Niciun partener. Partenerii apar pe site sub titlul campaniei, la „Împreună cu”, cu logo-ul lor.</p>}
+      <ul className="adm-partner-rows">
+        {value.map((p, index) => (
+          <li key={p.partnerId} className="adm-partner-row adm-campaign-partner-row">
+            <span className="adm-partner-logo">{p.logoUrl ? <img src={assetUrl(p.logoUrl)} alt="" /> : '—'}</span>
+            <strong className="adm-partner-name">{p.name}</strong>
+            <span className="adm-row-actions">
+              <button type="button" className="adm-icon-btn" disabled={index === 0} onClick={() => move(index, -1)} aria-label="Mută în sus"><ArrowUpIcon size={15} /></button>
+              <button type="button" className="adm-icon-btn" disabled={index === value.length - 1} onClick={() => move(index, 1)} aria-label="Mută în jos"><ArrowDownIcon size={15} /></button>
+              <button type="button" className="adm-icon-btn adm-icon-danger" onClick={() => onChange(value.filter((_, i) => i !== index))} aria-label="Elimină"><XIcon size={15} /></button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="adm-inline-form">
+        <select className="adm-input" value={toAdd} onChange={(e) => setToAdd(e.target.value)} disabled={value.length >= L.partners}>
+          <option value="">Alege un partener…</option>
+          {available.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        <button type="button" className="adm-btn" onClick={add} disabled={!toAdd}>Adaugă</button>
+        <Link to="/admin/parteneri" className="adm-link" target="_blank">Partener nou <ExternalLinkIcon size={14} /></Link>
+      </div>
+      <p className="adm-field-hint">Un partener nou îl adaugi din pagina Parteneri. Dacă nu vrei să apară și în bara de parteneri de jos, alege „Doar pe evenimente și campanii”.</p>
+    </div>
+  );
+};
+
 // Loads the campaign, then mounts a fresh form for it (keyed by id, so switching campaigns resets the form).
 const CampaignEditorPage = () => {
   const { id } = useParams();
   const isNew = !id;
   const resource = useAdminResource(`campaign-${id ?? 'new'}`, () => (isNew ? Promise.resolve(null) : adminApi.campaigns.get(id)));
+  const partnersResource = useAdminResource('partners', () => adminApi.partners.list());
 
   if (!isNew && resource.status !== 'ready') {
     return (
@@ -117,10 +165,10 @@ const CampaignEditorPage = () => {
     );
   }
 
-  return <CampaignForm key={id ?? 'new'} id={id} saved={isNew ? null : resource.data} />;
+  return <CampaignForm key={id ?? 'new'} id={id} saved={isNew ? null : resource.data} allPartners={partnersResource.data} />;
 };
 
-const CampaignForm = ({ id, saved: initialSaved }) => {
+const CampaignForm = ({ id, saved: initialSaved, allPartners }) => {
   const isNew = !id;
   const navigate = useNavigate();
   const toast = useToast();
@@ -248,6 +296,13 @@ const CampaignForm = ({ id, saved: initialSaved }) => {
 
           <section className="adm-card">
             <div className="adm-card-head">
+              <h2>Parteneri</h2>
+            </div>
+            <CampaignPartnersEditor value={form.partners} onChange={set('partners')} allPartners={allPartners} />
+          </section>
+
+          <section className="adm-card">
+            <div className="adm-card-head">
               <h2>Ce se strânge</h2>
               <span className="adm-muted">{form.needs.length}/{L.needs} categorii</span>
             </div>
@@ -268,10 +323,6 @@ const CampaignForm = ({ id, saved: initialSaved }) => {
               </Field>
             </div>
             {periodOk && <p className="adm-field-hint adm-period-hint">Pe site: {formatPeriod(form.startDate, form.endDate, 'ro-RO')}. Ambele zile sunt incluse.</p>}
-
-            <Field label="Partener" count={form.partnerName.length} max={L.partner} hint="Opțional. Apare ca „Împreună cu …”.">
-              <input className="adm-input" maxLength={L.partner} {...bind('partnerName')} />
-            </Field>
 
             <Field label="Afiș" hint="Opțional, ex. afișul de pe Instagram. Apare lângă descriere.">
               <div className="adm-logo-field">

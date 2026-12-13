@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<Partner> Partners => Set<Partner>();
     public DbSet<EventPartner> EventPartners => Set<EventPartner>();
     public DbSet<DonationCampaign> DonationCampaigns => Set<DonationCampaign>();
+    public DbSet<CampaignPartner> CampaignPartners => Set<CampaignPartner>();
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -28,6 +29,13 @@ public class AppDbContext : DbContext
         {
             link.HasKey(l => new { l.EventId, l.PartnerId });
             link.HasOne<EventItem>().WithMany().HasForeignKey(l => l.EventId).OnDelete(DeleteBehavior.Cascade);
+            link.HasOne(l => l.Partner).WithMany().HasForeignKey(l => l.PartnerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CampaignPartner>(link =>
+        {
+            link.HasKey(l => new { l.CampaignId, l.PartnerId });
+            link.HasOne<DonationCampaign>().WithMany().HasForeignKey(l => l.CampaignId).OnDelete(DeleteBehavior.Cascade);
             link.HasOne(l => l.Partner).WithMany().HasForeignKey(l => l.PartnerId).OnDelete(DeleteBehavior.Cascade);
         });
 

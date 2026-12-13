@@ -9,7 +9,7 @@ export const EMPTY_NEED = { name: '', nameEn: '', priority: 'normal', items: '',
 export const EMPTY_CAMPAIGN = {
   title: '',
   titleEn: '',
-  partnerName: '',
+  partners: [], // [{ partnerId, name, logoUrl }]
   intro: '',
   introEn: '',
   startDate: '',
@@ -28,7 +28,7 @@ const fromLines = (text) => text.split('\n').map((line) => line.trim()).filter(B
 export const toForm = (campaign) => ({
   title: campaign.title ?? '',
   titleEn: campaign.titleEn ?? '',
-  partnerName: campaign.partnerName ?? '',
+  partners: campaign.partners ?? [],
   intro: campaign.intro ?? '',
   introEn: campaign.introEn ?? '',
   startDate: campaign.startDate ?? '',
@@ -48,8 +48,9 @@ export const toForm = (campaign) => ({
   })),
 });
 
-export const toPayload = (form) => ({
+export const toPayload = ({ partners, ...form }) => ({
   ...form,
+  partnerIds: partners.map((p) => p.partnerId),
   startDate: form.startDate || null,
   endDate: form.endDate || null,
   needs: form.needs.map((need) => ({ ...need, items: fromLines(need.items), itemsEn: fromLines(need.itemsEn) })),

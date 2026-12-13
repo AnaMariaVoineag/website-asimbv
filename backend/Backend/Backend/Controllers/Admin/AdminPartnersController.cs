@@ -11,7 +11,7 @@ namespace Backend.Controllers.Admin;
 /// <summary>Type null = only credited on event pages, not shown in the partners bar above the footer.</summary>
 public record PartnerInput(string? Name, string? Type, string? Label, string? LabelEn, int DisplayOrder, string? LogoUrl, string? WebsiteUrl);
 
-public record AdminPartnerDto(int Id, string Name, string? Type, string? Label, string? LabelEn, int DisplayOrder, string? LogoUrl, string? WebsiteUrl, int EventCount);
+public record AdminPartnerDto(int Id, string Name, string? Type, string? Label, string? LabelEn, int DisplayOrder, string? LogoUrl, string? WebsiteUrl, int EventCount, int CampaignCount);
 
 [ApiController]
 [Route("api/admin/partners")]
@@ -39,12 +39,16 @@ public class AdminPartnersController : ControllerBase
             .GroupBy(l => l.PartnerId)
             .Select(g => new { PartnerId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.PartnerId, x => x.Count);
+        var campaignCounts = await _context.CampaignPartners
+            .GroupBy(l => l.PartnerId)
+            .Select(g => new { PartnerId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.PartnerId, x => x.Count);
 
         var partners = await _context.Partners.AsNoTracking()
             .OrderBy(p => p.DisplayOrder).ThenBy(p => p.Name)
             .ToListAsync();
 
-        return partners.Select(p => ToDto(p, eventCounts.GetValueOrDefault(p.Id))).ToList();
+        return partners.Select(p => ToDto(p, eventCounts.GetValueOrDefault(p.Id), campaignCounts.GetValueOrDefault(p.Id))).ToList();
     }
 
     // GET api/admin/partners/5
@@ -55,8 +59,7 @@ public class AdminPartnersController : ControllerBase
         if (partner is null)
             return this.NotFoundProblem("Partenerul nu mai există.");
 
-        var eventCount = await _context.EventPartners.CountAsync(l => l.PartnerId == id);
-        return ToDto(partner, eventCount);
+        return await ToDtoAsync(partner);
     }
 
     // POST api/admin/partners -> 201 + Location | 400 | 409 partner_name_taken
@@ -74,7 +77,7 @@ public class AdminPartnersController : ControllerBase
         _context.Partners.Add(partner);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetPartner), new { id = partner.Id }, ToDto(partner, 0));
+        return CreatedAtAction(nameof(GetPartner), new { id = partner.Id }, ToDto(partner, 0, 0));
     }
 
     // PUT api/admin/partners/5
@@ -94,17 +97,17 @@ public class AdminPartnersController : ControllerBase
         Apply(partner, input);
         await _context.SaveChangesAsync();
 
-        var eventCount = await _context.EventPartners.CountAsync(l => l.PartnerId == id);
-        return ToDto(partner, eventCount);
+        return await ToDtoAsync(partner);
     }
 
-    // DELETE api/admin/partners/5 (also removes it from every event page)
+    // DELETE api/admin/partners/5 (also removes it from every event page and donation campaign)
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeletePartner(int id)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         await _context.EventPartners.Where(l => l.PartnerId == id).ExecuteDeleteAsync();
+        await _context.CampaignPartners.Where(l => l.PartnerId == id).ExecuteDeleteAsync();
         var deleted = await _context.Partners.Where(p => p.Id == id).ExecuteDeleteAsync();
 
         await transaction.CommitAsync();
@@ -140,6 +143,10 @@ public class AdminPartnersController : ControllerBase
         partner.WebsiteUrl = AdminValidation.Clean(input.WebsiteUrl);
     }
 
-    private static AdminPartnerDto ToDto(Partner p, int eventCount) =>
-        new(p.Id, p.Name, p.Type, p.Label, p.LabelEn, p.DisplayOrder, p.LogoUrl, p.WebsiteUrl, eventCount);
+    private async Task<AdminPartnerDto> ToDtoAsync(Partner p) => ToDto(p,
+        await _context.EventPartners.CountAsync(l => l.PartnerId == p.Id),
+        await _context.CampaignPartners.CountAsync(l => l.PartnerId == p.Id));
+
+    private static AdminPartnerDto ToDto(Partner p, int eventCount, int campaignCount) =>
+        new(p.Id, p.Name, p.Type, p.Label, p.LabelEn, p.DisplayOrder, p.LogoUrl, p.WebsiteUrl, eventCount, campaignCount);
 }

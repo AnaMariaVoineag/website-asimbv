@@ -280,6 +280,7 @@ const en = {
     title: 'Donations',
     subtitle: 'There are two ways to help: bring goods to the donation drives we run with our partners, or redirect 3.5% of your income tax to the association.',
     withPartner: 'Together with {partner}',
+    together: 'Together with',
     status: {
       active: 'Ongoing',
       upcoming: 'Starting soon',

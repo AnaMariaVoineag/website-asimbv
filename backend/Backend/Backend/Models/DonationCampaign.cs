@@ -34,8 +34,6 @@ public class DonationCampaign
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? TitleEn { get; set; }
-    /// <summary>Organisation the campaign is run with, shown as "Împreună cu ...". Null = ASIMBv alone.</summary>
-    public string? PartnerName { get; set; }
     /// <summary>Text above the list of needs. A blank line starts a new paragraph.</summary>
     public string Intro { get; set; } = string.Empty;
     public string? IntroEn { get; set; }
@@ -72,6 +70,18 @@ public class DonationCampaign
     }
 
     public void SetNeeds(IEnumerable<DonationNeed> needs) => Needs = JsonSerializer.Serialize(needs, JsonOptions);
+}
+
+/// <summary>
+/// Links a partner (from the Partners page of the dashboard) to a campaign, shown as "Împreună cu" with its logo.
+/// </summary>
+public class CampaignPartner
+{
+    public int CampaignId { get; set; }
+    public int PartnerId { get; set; }
+    public int DisplayOrder { get; set; }
+
+    public Partner? Partner { get; set; }
 }
 
 /// <summary>One category of things to donate, e.g. "Produse de igienă" with its items.</summary>

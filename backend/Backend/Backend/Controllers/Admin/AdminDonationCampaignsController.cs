@@ -12,11 +12,14 @@ namespace Backend.Controllers.Admin;
 public record DonationNeedInput(string? Name, string? NameEn, string? Priority, List<string?>? Items, List<string?>? ItemsEn,
     string? Note, string? NoteEn);
 
-public record DonationCampaignInput(string? Title, string? TitleEn, string? PartnerName, string? Intro, string? IntroEn,
+/// <summary>Body of POST/PUT. PartnerIds are partners from the Partners page, in the order they are shown.</summary>
+public record DonationCampaignInput(string? Title, string? TitleEn, List<int>? PartnerIds, string? Intro, string? IntroEn,
     List<DonationNeedInput?>? Needs, DateOnly? StartDate, DateOnly? EndDate, string? Location, string? LocationEn,
     string? ImageUrl, bool IsPublished);
 
-public record AdminDonationCampaignDto(int Id, string Title, string? TitleEn, string? PartnerName, string Intro, string? IntroEn,
+public record AdminCampaignPartnerDto(int PartnerId, string Name, string? LogoUrl);
+
+public record AdminDonationCampaignDto(int Id, string Title, string? TitleEn, IReadOnlyList<AdminCampaignPartnerDto> Partners, string Intro, string? IntroEn,
     IReadOnlyList<DonationNeedDto> Needs, DateOnly StartDate, DateOnly EndDate, string? Location, string? LocationEn,
     string? ImageUrl, bool IsPublished, string Status, DateTime CreatedAt, DateTime UpdatedAt);
 
@@ -26,7 +29,7 @@ public record AdminDonationCampaignDto(int Id, string Title, string? TitleEn, st
 public class AdminDonationCampaignsController : ControllerBase
 {
     private const int TitleMaxLength = 200;
-    private const int PartnerMaxLength = 150;
+    private const int MaxPartners = 12;
     private const int IntroMaxLength = 4000;
     private const int LocationMaxLength = 300;
     private const int MaxNeeds = 12;
@@ -51,9 +54,10 @@ public class AdminDonationCampaignsController : ControllerBase
     {
         var today = RomanianCalendar.Today(_time);
         var campaigns = await _context.DonationCampaigns.AsNoTracking().ToListAsync();
+        var partners = (await PartnersQuery().ToListAsync()).ToLookup(l => l.CampaignId, l => l.Partner);
         return campaigns
             .OrderByDescending(c => c.StartDate).ThenByDescending(c => c.Id)
-            .Select(c => ToDto(c, today))
+            .Select(c => ToDto(c, partners[c.Id].ToList(), today))
             .ToList();
     }
 
@@ -62,16 +66,18 @@ public class AdminDonationCampaignsController : ControllerBase
     public async Task<ActionResult<AdminDonationCampaignDto>> GetCampaign(int id)
     {
         var campaign = await _context.DonationCampaigns.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
-        return campaign is null ? this.NotFoundProblem(NotFoundMessage) : ToDto(campaign, RomanianCalendar.Today(_time));
+        return campaign is null ? this.NotFoundProblem(NotFoundMessage) : await ToDtoAsync(campaign);
     }
 
     // POST api/admin/donation-campaigns -> 201 + Location | 400
     [HttpPost]
     public async Task<ActionResult<AdminDonationCampaignDto>> CreateCampaign([FromBody] DonationCampaignInput input)
     {
-        var errors = Validate(input);
+        var errors = await ValidateAsync(input);
         if (!errors.IsEmpty)
             return this.Invalid(errors);
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
 
         var now = DateTime.UtcNow;
         var campaign = new DonationCampaign { CreatedAt = now };
@@ -79,7 +85,10 @@ public class AdminDonationCampaignsController : ControllerBase
         _context.DonationCampaigns.Add(campaign);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetCampaign), new { id = campaign.Id }, ToDto(campaign, RomanianCalendar.Today(_time)));
+        await ReplacePartnersAsync(campaign.Id, input.PartnerIds);
+        await transaction.CommitAsync();
+
+        return CreatedAtAction(nameof(GetCampaign), new { id = campaign.Id }, await ToDtoAsync(campaign));
     }
 
     // PUT api/admin/donation-campaigns/5
@@ -90,30 +99,41 @@ public class AdminDonationCampaignsController : ControllerBase
         if (campaign is null)
             return this.NotFoundProblem(NotFoundMessage);
 
-        var errors = Validate(input);
+        var errors = await ValidateAsync(input);
         if (!errors.IsEmpty)
             return this.Invalid(errors);
 
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         Apply(campaign, input, DateTime.UtcNow);
         await _context.SaveChangesAsync();
-        return ToDto(campaign, RomanianCalendar.Today(_time));
+
+        await ReplacePartnersAsync(campaign.Id, input.PartnerIds);
+        await transaction.CommitAsync();
+
+        return await ToDtoAsync(campaign);
     }
 
     // DELETE api/admin/donation-campaigns/5
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteCampaign(int id)
     {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        // Links are removed explicitly so this never depends on the database enforcing the cascade.
+        await _context.CampaignPartners.Where(l => l.CampaignId == id).ExecuteDeleteAsync();
         var deleted = await _context.DonationCampaigns.Where(c => c.Id == id).ExecuteDeleteAsync();
+
+        await transaction.CommitAsync();
         return deleted == 0 ? this.NotFoundProblem(NotFoundMessage) : NoContent();
     }
 
-    private static ValidationErrors Validate(DonationCampaignInput input)
+    private async Task<ValidationErrors> ValidateAsync(DonationCampaignInput input)
     {
         var errors = new ValidationErrors()
             .AddIf(string.IsNullOrWhiteSpace(input.Title), "title", "Titlul este obligatoriu.")
             .AddIf(AdminValidation.LengthOf(input.Title) > TitleMaxLength, "title", $"Titlul poate avea cel mult {TitleMaxLength} de caractere.")
             .AddIf(AdminValidation.LengthOf(input.TitleEn) > TitleMaxLength, "titleEn", $"Titlul poate avea cel mult {TitleMaxLength} de caractere.")
-            .AddIf(AdminValidation.LengthOf(input.PartnerName) > PartnerMaxLength, "partnerName", $"Numele partenerului poate avea cel mult {PartnerMaxLength} de caractere.")
             .AddIf(string.IsNullOrWhiteSpace(input.Intro), "intro", "Descrierea este obligatorie.")
             .AddIf(AdminValidation.LengthOf(input.Intro) > IntroMaxLength, "intro", $"Descrierea poate avea cel mult {IntroMaxLength} de caractere.")
             .AddIf(AdminValidation.LengthOf(input.IntroEn) > IntroMaxLength, "introEn", $"Descrierea poate avea cel mult {IntroMaxLength} de caractere.")
@@ -152,6 +172,17 @@ public class AdminDonationCampaignsController : ControllerBase
                     $"{key}.note", $"Mențiunea poate avea cel mult {NoteMaxLength} de caractere.");
         }
 
+        var partnerIds = input.PartnerIds ?? [];
+        errors
+            .AddIf(partnerIds.Distinct().Count() != partnerIds.Count, "partnerIds", "Un partener apare de mai multe ori la această campanie.")
+            .AddIf(partnerIds.Count > MaxPartners, "partnerIds", $"O campanie poate avea cel mult {MaxPartners} parteneri.");
+        if (partnerIds.Count > 0)
+        {
+            var ids = partnerIds.Distinct().ToList();
+            var found = await _context.Partners.CountAsync(p => ids.Contains(p.Id));
+            errors.AddIf(found != ids.Count, "partnerIds", "Unul dintre partenerii selectați nu mai există.");
+        }
+
         return errors;
     }
 
@@ -163,7 +194,6 @@ public class AdminDonationCampaignsController : ControllerBase
     {
         campaign.Title = input.Title!.Trim();
         campaign.TitleEn = AdminValidation.Clean(input.TitleEn);
-        campaign.PartnerName = AdminValidation.Clean(input.PartnerName);
         campaign.Intro = AdminValidation.Clean(input.Intro)!;
         campaign.IntroEn = AdminValidation.Clean(input.IntroEn);
         campaign.StartDate = input.StartDate!.Value;
@@ -173,7 +203,7 @@ public class AdminDonationCampaignsController : ControllerBase
         campaign.ImageUrl = AdminValidation.Clean(input.ImageUrl);
         campaign.IsPublished = input.IsPublished;
         campaign.UpdatedAt = now;
-        // Validate() already rejected missing needs and names.
+        // ValidateAsync() already rejected missing needs and names.
         campaign.SetNeeds(input.Needs!.Select(need => need!).Select(n =>
         {
             var itemsEn = CleanItems(n.ItemsEn);
@@ -188,10 +218,34 @@ public class AdminDonationCampaignsController : ControllerBase
         }));
     }
 
-    private static AdminDonationCampaignDto ToDto(DonationCampaign c, DateOnly today)
+    private async Task ReplacePartnersAsync(int campaignId, List<int>? partnerIds)
     {
-        var dto = DonationCampaignsController.ToDto(c, today);
-        return new(c.Id, c.Title, c.TitleEn, c.PartnerName, c.Intro, c.IntroEn, dto.Needs, c.StartDate, c.EndDate,
-            c.Location, c.LocationEn, c.ImageUrl, c.IsPublished, dto.Status, c.CreatedAt, c.UpdatedAt);
+        await _context.CampaignPartners.Where(l => l.CampaignId == campaignId).ExecuteDeleteAsync();
+
+        var position = 0;
+        foreach (var partnerId in partnerIds ?? [])
+            _context.CampaignPartners.Add(new CampaignPartner { CampaignId = campaignId, PartnerId = partnerId, DisplayOrder = ++position });
+
+        await _context.SaveChangesAsync();
     }
+
+    // Partners of one campaign, or of all of them (campaignId null). Filtered before the projection so EF can translate it.
+    private IQueryable<CampaignPartnerRow> PartnersQuery(int? campaignId = null) =>
+        _context.CampaignPartners.AsNoTracking()
+            .Where(l => campaignId == null || l.CampaignId == campaignId)
+            .OrderBy(l => l.DisplayOrder)
+            .Select(l => new CampaignPartnerRow(l.CampaignId, new AdminCampaignPartnerDto(l.PartnerId, l.Partner!.Name, l.Partner.LogoUrl)));
+
+    private sealed record CampaignPartnerRow(int CampaignId, AdminCampaignPartnerDto Partner);
+
+    private async Task<AdminDonationCampaignDto> ToDtoAsync(DonationCampaign c)
+    {
+        var partners = (await PartnersQuery(c.Id).ToListAsync()).Select(l => l.Partner).ToList();
+        return ToDto(c, partners, RomanianCalendar.Today(_time));
+    }
+
+    private static AdminDonationCampaignDto ToDto(DonationCampaign c, IReadOnlyList<AdminCampaignPartnerDto> partners, DateOnly today) =>
+        new(c.Id, c.Title, c.TitleEn, partners, c.Intro, c.IntroEn, DonationCampaignsController.NeedsOf(c), c.StartDate, c.EndDate,
+            c.Location, c.LocationEn, c.ImageUrl, c.IsPublished, DonationCampaignStatuses.For(c.StartDate, c.EndDate, today),
+            c.CreatedAt, c.UpdatedAt);
 }

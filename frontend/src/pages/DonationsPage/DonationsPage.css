@@ -81,7 +81,7 @@
 }
 
 .campaign-title {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-4);
   color: var(--ink);
   font-size: var(--fs-xl);
   line-height: var(--lh-snug);
@@ -89,10 +89,32 @@
   overflow-wrap: anywhere;
 }
 
-.campaign-partner {
+/* "Împreună cu" + partner logos (the same tiles as on the event pages, a bit smaller). */
+.campaign-partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
   margin: 0 0 var(--space-5);
-  color: var(--brand-700);
-  font-weight: var(--fw-medium);
+}
+
+.campaign-partners-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.campaign-partners .partner-tiles-row {
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+
+.campaign-partners .partner-tile {
+  width: 144px;
+  height: 64px;
+  padding: var(--space-2) var(--space-4);
 }
 
 .campaign-text p {

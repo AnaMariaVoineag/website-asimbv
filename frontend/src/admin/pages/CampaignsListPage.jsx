@@ -19,7 +19,7 @@ const CampaignsListPage = () => {
   const resource = useAdminResource('campaigns', () => adminApi.campaigns.list());
 
   const campaigns = useMemo(
-    () => (resource.data ?? []).filter((c) => matchesSearch(search, c.title, c.titleEn, c.partnerName, c.location)),
+    () => (resource.data ?? []).filter((c) => matchesSearch(search, c.title, c.titleEn, c.location, ...c.partners.map((p) => p.name))),
     [resource.data, search],
   );
 
@@ -81,7 +81,7 @@ const CampaignsListPage = () => {
                 <tr key={c.id} className="adm-row-click" onClick={() => navigate(`/admin/donatii/${c.id}`)}>
                   <td>
                     <strong>{c.title}</strong>
-                    {c.partnerName && <div className="adm-muted">Împreună cu {c.partnerName}</div>}
+                    {c.partners.length > 0 && <div className="adm-muted">Împreună cu {c.partners.map((p) => p.name).join(', ')}</div>}
                   </td>
                   <td className="adm-muted">{formatPeriod(c.startDate, c.endDate, 'ro-RO')}</td>
                   <td><CampaignStatusTag campaign={c} /></td>
