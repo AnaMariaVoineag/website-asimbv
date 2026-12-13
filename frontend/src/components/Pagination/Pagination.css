@@ -29,7 +29,8 @@
   transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
-.pagination-btn:hover:not(:disabled) {
+/* The current page keeps its dark fill: hovering it used to turn the number dark on dark (invisible). */
+.pagination-btn:hover:not(:disabled):not(.active) {
   border-color: var(--ink);
   color: var(--ink);
 }
@@ -43,4 +44,5 @@
   background-color: var(--ink);
   border-color: var(--ink);
   color: #fff;
+  cursor: default;
 }

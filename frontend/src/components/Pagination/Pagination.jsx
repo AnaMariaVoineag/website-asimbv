@@ -20,6 +20,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange, labels }) => {
           <button
             key={pageNumber}
             className={`pagination-btn pagination-num-btn ${currentPage === pageNumber ? 'active' : ''}`}
+            aria-current={currentPage === pageNumber ? 'page' : undefined}
             onClick={() => onPageChange(pageNumber)}
           >
             {pageNumber}
